@@ -793,7 +793,13 @@ class BrowserTabPool(private val context: Context) {
         if (tabs.size >= MAX_TABS) return null
 
         val id = nextTabId++
-        val webView = WebView(context)
+        // nanoMuse: the WebView is created with a MutableContextWrapper, not the
+        // raw application context. A WebView made with the application context
+        // cannot show the soft keyboard, so when the agent hands this tab to the
+        // person (BrowserHandOver) and they tap a text field, no keyboard
+        // appears. BrowserKeyboard swaps the wrapper to the activity when the
+        // sheet mounts the WebView, and back to the application on release.
+        val webView = WebView(io.github.nanomuse.browser.BrowserKeyboard.wrapContext(context))
         // [T-android-minis-url-session-scope] Hand the manager a LIVE reader of
         // this pool's session id (set later via setSession) plus a context, so
         // `minis://workspace/...` resolves against this chat's sandbox instead
@@ -903,7 +909,10 @@ class BrowserTabPool(private val context: Context) {
             return
         }
         val id = nextTabId++
-        val newWebView = WebView(context)
+        // nanoMuse: MutableContextWrapper, as in createTab above — the soft
+        // keyboard needs an activity context when this tab is handed to the
+        // person, and the wrapper lets BrowserKeyboard swap it in on mount.
+        val newWebView = WebView(io.github.nanomuse.browser.BrowserKeyboard.wrapContext(context))
         val manager = BrowserUseManager(
             newWebView,
             userAgentProfile,

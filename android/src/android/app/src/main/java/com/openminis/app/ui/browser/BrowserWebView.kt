@@ -62,9 +62,20 @@ fun BrowserWebView(
                         FrameLayout.LayoutParams.MATCH_PARENT,
                     ),
                 )
+                // nanoMuse: the WebView was created with a MutableContextWrapper
+                // around the application context (BrowserTabPool). Point it at
+                // the activity showing this sheet, so the soft keyboard opens
+                // when the person taps a text field (login, code, payment,
+                // CAPTCHA on a hand-over). Without this the keyboard never
+                // appears, because the application context has no window.
+                io.github.nanomuse.browser.BrowserKeyboard.attachToActivity(webView, container.context)
             }
         },
         onRelease = { container ->
+            // nanoMuse: point the WebView back at the application context, so
+            // the long-lived tab does not hold the activity after the sheet
+            // closes. See attachToActivity above.
+            io.github.nanomuse.browser.BrowserKeyboard.detachToApplication(webView)
             // Free the WebView so a later mount (same or different sheet)
             // can re-parent it without hitting the has-a-parent guard.
             container.removeAllViews()
