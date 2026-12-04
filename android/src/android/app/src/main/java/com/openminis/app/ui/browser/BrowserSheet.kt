@@ -49,7 +49,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -103,6 +105,10 @@ fun BrowserSheet(
     val isLoading = selectedTab?.manager?.isLoading?.collectAsState()?.value ?: false
     val canGoBack = selectedTab?.manager?.canGoBack?.collectAsState()?.value ?: false
     val canGoForward = selectedTab?.manager?.canGoForward?.collectAsState()?.value ?: false
+    // nanoMuse: the URL of a Google sign-in page Google refused inside this
+    // WebView (403). While set, a banner offers a one-tap "Open in Chrome"
+    // fallback, so the person is not left on Google's error page.
+    val googleBlockedUrl = selectedTab?.manager?.googleBlockedUrl?.collectAsState()?.value
     val isAgentBusy = tabPool.isAgentBusy
     val userAgentProfile = tabPool.currentUserAgentProfile.collectAsState().value
 
@@ -337,6 +343,49 @@ fun BrowserSheet(
                         accent = accent,
                         onTakeover = { tabPool.releaseAllTabs() },
                     )
+                }
+
+                // nanoMuse: Google refused this sign-in page inside the
+                // WebView (403). A compact banner, not a full-screen block:
+                // "Open in Chrome" finishes the sign-in in Chrome (your tap,
+                // never automatic), "Stay here" dismisses it. Reuses the
+                // sign-in browser's strings, so no new locale work.
+                if (googleBlockedUrl != null && selectedTab != null) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        tonalElevation = 4.dp,
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                stringResource(R.string.nm_inapp_oauth_google_blocked_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                TextButton(onClick = {
+                                    selectedTab.manager.clearGoogleBlocked()
+                                }) {
+                                    Text(stringResource(R.string.nm_inapp_oauth_stay_here))
+                                }
+                                TextButton(onClick = {
+                                    com.openminis.app.browser.GoogleAuthRouter.openInCustomTab(
+                                        context, googleBlockedUrl,
+                                    )
+                                    selectedTab.manager.clearGoogleBlocked()
+                                }) {
+                                    Text(stringResource(R.string.nm_inapp_oauth_open_in_chrome))
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

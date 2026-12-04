@@ -147,6 +147,20 @@ class BrowserUseManager(
     private val _canGoForward = MutableStateFlow(false)
     val canGoForward: StateFlow<Boolean> = _canGoForward.asStateFlow()
 
+    // nanoMuse: the URL of a Google sign-in page that Google refused inside
+    // this WebView (HTTP 403 on the main frame). The browser sheet shows a
+    // banner with a one-tap "Open in Chrome" fallback while this is set, so
+    // the person is not left on Google's error page with no way forward.
+    // Null when no page is blocked. Cleared when the person dismisses it,
+    // opens it in Chrome, or the tab navigates elsewhere.
+    private val _googleBlockedUrl = MutableStateFlow<String?>(null)
+    val googleBlockedUrl: StateFlow<String?> = _googleBlockedUrl.asStateFlow()
+
+    /** nanoMuse: dismiss the Google-blocked banner (see [googleBlockedUrl]). */
+    fun clearGoogleBlocked() {
+        _googleBlockedUrl.value = null
+    }
+
     private var currentProfile: UserAgentProfile = profile
 
     /** Callback for window.open / target="_blank" — TabPool hooks this. */
@@ -378,6 +392,11 @@ class BrowserUseManager(
                 _pageTitle.value = view.title ?: ""
                 _canGoBack.value = view.canGoBack()
                 _canGoForward.value = view.canGoForward()
+                // nanoMuse: the tab moved on, so a Google-blocked banner for
+                // the old page is stale. Clear it; a fresh 403 sets it again.
+                if (_googleBlockedUrl.value != null && url != _googleBlockedUrl.value) {
+                    _googleBlockedUrl.value = null
+                }
                 navigationDeferred?.complete(Unit)
                 navigationDeferred = null
                 // Record in browser history
@@ -408,6 +427,23 @@ class BrowserUseManager(
                     Log.e(TAG, "Navigation error: ${error.description}")
                     navigationDeferred?.complete(Unit)
                     navigationDeferred = null
+                }
+            }
+
+            // nanoMuse: Google can refuse a sign-in page inside a WebView
+            // (403 disallowed_useragent). The WebView now carries a plain
+            // Chrome agent with no `wv` token, so this is rarer than before,
+            // but when it happens the sheet shows a banner with a one-tap
+            // "Open in Chrome" fallback (see googleBlockedUrl) instead of
+            // leaving the person on Google's error page.
+            override fun onReceivedHttpError(
+                view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse
+            ) {
+                if (request.isForMainFrame && errorResponse.statusCode == 403) {
+                    val url = request.url?.toString().orEmpty()
+                    if (io.github.nanomuse.auth.InAppAuthWebView.isGoogleAuthUrl(url)) {
+                        _googleBlockedUrl.value = url
+                    }
                 }
             }
 

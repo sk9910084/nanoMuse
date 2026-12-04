@@ -54,6 +54,7 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Android
 
+- Added the Google sign-in fallback to the agent browser too, so a sign-in page Google refuses inside the app (403) shows a banner with a one-tap "Open in Chrome" fallback instead of leaving you on Google's error page. The provider sign-in browser already had it.
 - Fixed the soft keyboard not opening on a handed-over browser tab, so tapping a text field (login, verification code, payment, CAPTCHA) now brings the keyboard up. The tab's WebView is created with a context wrapper that points at the activity while the browser sheet shows it.
 - Moved provider and MCP sign-in into the app's own sign-in browser, so a login or "Sign in with Google" tap no longer leaves nanoMuse for the phone's browser. When Google refuses the in-app page, the browser offers a one-tap "Open in Chrome" fallback.
 - Added Composio to the Connectors catalogue, so one tap connects 2,000+ apps (YouTube, Gmail, Slack, GitHub and more) through Composio's OAuth sign-in.
