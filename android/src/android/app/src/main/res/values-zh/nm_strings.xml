@@ -1434,4 +1434,12 @@
     <string name="nm_hands_wireless_repair_sub">如果系统清除了已配对设备或授权失效，可重新配对一次</string>
     <string name="nm_codex_catalogue_fallback">未能刷新 Codex 模型列表，当前显示已保存或内置的模型。</string>
     <string name="nm_chat_setup_failed">未能准备这条消息。请检查对话是否仍然存在，以及设备是否有可用存储空间。</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">登录</string>
+    <string name="nm_inapp_oauth_close">关闭</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google 无法在此处登录</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google 拒绝了应用内的这个登录页面。你可以在 Chrome 中完成登录，返回 Chrome 后应用仍会识别这次登录。</string>
+    <string name="nm_inapp_oauth_open_in_chrome">在 Chrome 中打开</string>
+    <string name="nm_inapp_oauth_stay_here">留在这里</string></resources>

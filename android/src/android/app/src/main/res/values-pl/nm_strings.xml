@@ -1469,4 +1469,12 @@
     <string name="nm_hands_wireless_repair_sub">Powtórz parowanie, jeśli Android usunął sparowane urządzenia lub wygasła autoryzacja</string>
     <string name="nm_codex_catalogue_fallback">Nie udało się odświeżyć listy modeli Codex. Wyświetlono zapisane lub wbudowane modele.</string>
     <string name="nm_chat_setup_failed">Nie udało się przygotować wiadomości. Sprawdź, czy rozmowa nadal istnieje i czy na urządzeniu jest wolne miejsce.</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Zaloguj się</string>
+    <string name="nm_inapp_oauth_close">Zamknij</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google nie zaloguje się tutaj</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google odrzuciło tę stronę logowania w aplikacji. Możesz dokończyć ją w Chrome; aplikacja i tak wykryje logowanie, gdy wrócisz z Chrome.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Otwórz w Chrome</string>
+    <string name="nm_inapp_oauth_stay_here">Zostań tutaj</string></resources>

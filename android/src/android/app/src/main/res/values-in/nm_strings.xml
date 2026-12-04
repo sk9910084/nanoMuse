@@ -1457,4 +1457,12 @@
     <string name="nm_hands_wireless_repair_sub">Sandingkan ulang jika Android menghapus perangkat tersanding atau otorisasi kedaluwarsa</string>
     <string name="nm_codex_catalogue_fallback">Daftar model Codex tidak dapat diperbarui. Model tersimpan atau bawaan ditampilkan.</string>
     <string name="nm_chat_setup_failed">Pesan tidak dapat disiapkan. Pastikan percakapan masih ada dan perangkat memiliki ruang kosong.</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Masuk</string>
+    <string name="nm_inapp_oauth_close">Tutup</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google tidak akan masuk di sini</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google menolak halaman masuk ini di dalam aplikasi. Kamu bisa menyelesaikannya di Chrome; aplikasi tetap mendeteksi proses masuk saat Chrome kembali.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Buka di Chrome</string>
+    <string name="nm_inapp_oauth_stay_here">Tetap di sini</string></resources>

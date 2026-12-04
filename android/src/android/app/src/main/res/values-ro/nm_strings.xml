@@ -1465,4 +1465,12 @@
     <string name="nm_hands_wireless_repair_sub">Refă asocierea dacă Android a șters dispozitivele asociate sau autorizarea a expirat</string>
     <string name="nm_codex_catalogue_fallback">Lista modelelor Codex nu a putut fi actualizată. Sunt afișate modelele salvate sau integrate.</string>
     <string name="nm_chat_setup_failed">Mesajul nu a putut fi pregătit. Verifică dacă mai există conversația și dacă dispozitivul are spațiu liber.</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Conectare</string>
+    <string name="nm_inapp_oauth_close">Închide</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google nu se va conecta aici</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google a refuzat această pagină de conectare din aplicație. O poți termina în Chrome; aplicația detectează totuși conectarea când revii din Chrome.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Deschide în Chrome</string>
+    <string name="nm_inapp_oauth_stay_here">Rămâi aici</string></resources>

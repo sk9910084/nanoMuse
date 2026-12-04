@@ -1457,4 +1457,12 @@
     <string name="nm_hands_wireless_repair_sub">Gandingkan semula jika Android memadam peranti digandingkan atau keizinan tamat tempoh</string>
     <string name="nm_codex_catalogue_fallback">Senarai model Codex tidak dapat dimuat semula. Model yang disimpan atau terbina dalam dipaparkan.</string>
     <string name="nm_chat_setup_failed">Mesej tidak dapat disediakan. Pastikan perbualan masih wujud dan peranti mempunyai ruang kosong.</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Log masuk</string>
+    <string name="nm_inapp_oauth_close">Tutup</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google tidak akan log masuk di sini</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google menolak halaman log masuk ini di dalam aplikasi. Anda boleh menyelesaikannya dalam Chrome; aplikasi masih mengesan log masuk apabila Chrome kembali.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Buka dalam Chrome</string>
+    <string name="nm_inapp_oauth_stay_here">Kekal di sini</string></resources>

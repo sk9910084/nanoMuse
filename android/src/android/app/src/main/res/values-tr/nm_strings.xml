@@ -1461,4 +1461,12 @@
     <string name="nm_hands_wireless_repair_sub">Android eşlenen cihazları temizlediyse veya yetki sona erdiyse yeniden eşleyin</string>
     <string name="nm_codex_catalogue_fallback">Codex model listesi yenilenemedi. Kayıtlı veya yerleşik modeller gösteriliyor.</string>
     <string name="nm_chat_setup_failed">Mesaj hazırlanamadı. Sohbetin hâlâ var olduğunu ve cihazda boş alan bulunduğunu kontrol edin.</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Oturum aç</string>
+    <string name="nm_inapp_oauth_close">Kapat</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google burada oturum açmayacak</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google, uygulama içindeki bu oturum açma sayfasını reddetti. Bunu Chrome\'da tamamlayabilirsin; Chrome\'a döndüğünde uygulama oturum açmayı yine de algılar.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Chrome\'da aç</string>
+    <string name="nm_inapp_oauth_stay_here">Burada kal</string></resources>

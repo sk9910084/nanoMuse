@@ -1461,4 +1461,12 @@
     <string name="nm_hands_wireless_repair_sub">Ulitin ang pagpapares kung binura ng Android ang mga nakapares na device o nag-expire ang pahintulot</string>
     <string name="nm_codex_catalogue_fallback">Hindi ma-refresh ang listahan ng mga modelo ng Codex. Ipinapakita ang mga naka-save o built-in na modelo.</string>
     <string name="nm_chat_setup_failed">Hindi maihanda ang mensahe. Tingnan kung nariyan pa ang pag-uusap at kung may libreng espasyo ang device.</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Mag-sign in</string>
+    <string name="nm_inapp_oauth_close">Isara</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Hindi magsa-sign in ang Google dito</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Tinanggihan ng Google ang pahinang ito ng pag-sign in sa loob ng app. Maaari mo itong tapusin sa Chrome; makikita pa rin ng app ang pag-sign in kapag bumalik ang Chrome.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Buksan sa Chrome</string>
+    <string name="nm_inapp_oauth_stay_here">Manatili dito</string></resources>

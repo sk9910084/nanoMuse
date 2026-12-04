@@ -1462,4 +1462,12 @@
     <string name="nm_hands_wireless_repair_sub">Relancez l\'association si Android a effacé les appareils associés ou si l\'autorisation a expiré</string>
     <string name="nm_codex_catalogue_fallback">Impossible d’actualiser la liste des modèles Codex. Les modèles enregistrés ou intégrés sont affichés.</string>
     <string name="nm_chat_setup_failed">Impossible de préparer ce message. Vérifiez que la conversation existe toujours et que l’appareil dispose d’espace libre.</string>
-</resources>
+
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Se connecter</string>
+    <string name="nm_inapp_oauth_close">Fermer</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google ne se connectera pas ici</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google a refusé cette page de connexion dans l\'app. Vous pouvez la terminer dans Chrome ; l\'app détectera quand même la connexion quand Chrome reviendra.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Ouvrir dans Chrome</string>
+    <string name="nm_inapp_oauth_stay_here">Rester ici</string></resources>
