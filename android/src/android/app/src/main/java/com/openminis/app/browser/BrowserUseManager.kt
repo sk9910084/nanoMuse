@@ -437,7 +437,7 @@ class BrowserUseManager(
             // "Open in Chrome" fallback (see googleBlockedUrl) instead of
             // leaving the person on Google's error page.
             override fun onReceivedHttpError(
-                view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse
+                view: WebView, request: WebResourceRequest, errorResponse: android.webkit.WebResourceResponse
             ) {
                 if (request.isForMainFrame && errorResponse.statusCode == 403) {
                     val url = request.url?.toString().orEmpty()
