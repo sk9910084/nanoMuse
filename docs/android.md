@@ -516,6 +516,13 @@ cd android/src/android
 ./gradlew :app:lintDebug            # Android lint; the report is app/build/reports/lint-results-debug.html
 ```
 
+On the fork, a push to `main` that touches the Android tree starts the same debug
+build on GitHub Actions (`.github/workflows/android.yml`, job "debug APK"), and the
+built APK is kept as the `nanoMuse-debug-apk` artifact. The loop is: the agent finds a
+better way, the code changes, the push starts the build, and the new APK installs over
+the last one (same fork debug key). The phone itself cannot rebuild the app; the build
+always happens outside it.
+
 Lint runs on a newer lint than AGP 8.7.3 bundles (`android.experimental.lint.version` in
 `gradle.properties`): the Compose and lifecycle libraries ship checks the bundled one cannot
 load. The upstream tree carries lint findings of its own; read the report for `io.github.nanomuse`.
