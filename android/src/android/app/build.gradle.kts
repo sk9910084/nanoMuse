@@ -51,6 +51,22 @@ android {
                 keyPassword = props.getProperty("keyPassword")
             }
         }
+        // nanoMuse (fork): the shared debug key lives in the repo
+        // (android/nanomuse-fork.keystore, standard debug passwords). When it is
+        // present, the debug build signs with it, so every fork APK installs over
+        // the last. Copying it to ~/.android/debug.keystore in CI did not take
+        // effect (the runner's auto-generated key was used instead), so the debug
+        // signing config points at the file directly. Without the file, AGP keeps
+        // its default (~/.android/debug.keystore).
+        val forkKeystore = rootProject.file("../../nanomuse-fork.keystore")
+        if (forkKeystore.isFile) {
+            getByName("debug") {
+                storeFile = forkKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
     }
 
     defaultConfig {
