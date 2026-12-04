@@ -8,26 +8,33 @@ import com.openminis.app.logging.AppLogger
 import java.net.URI
 
 /**
- * Routes navigation to Google login / OAuth domains out of our in-app
- * WebView and into a Chrome Custom Tab. Google permanently disallows
- * WebView-based sign-in (multi-signal detection: UA, X-Requested-With,
- * Sec-CH-UA, JS surface, TLS ClientHello), so any in-app WebView attempt
- * to reach these domains hits 403 disallowed_useragent. Custom Tabs run
- * in the user's real Chrome process — they share Chrome's cookie jar
- * and Google policy explicitly permits them.
+ * Google sign-in / OAuth domains, and the fallback that opens them in a
+ * Chrome Custom Tab.
  *
- * After the user finishes auth in the Custom Tab, cookies stay in
- * Chrome (not in our WebView). For the user's own browsing this is a
- * one-time flow; for `browser_use` agent calls the LLM should be told
- * the page can't be agentically traversed and to ask the user to copy
- * results back into chat — see ChatViewModel.buildSystemPrompt.
+ * Google permanently disallows WebView-based sign-in in principle
+ * (multi-signal detection: UA, X-Requested-With, Sec-CH-UA, JS surface,
+ * TLS ClientHello), so a Google page inside a WebView can answer 403
+ * disallowed_useragent. This used to route every Google auth navigation
+ * out of the app's WebViews into a Custom Tab, which runs in the user's
+ * real Chrome and shares its cookie jar.
+ *
+ * nanoMuse: sign-in stays inside the app. The person asked that a login or
+ * "Sign in with Google" tap never leave nanoMuse for the phone's own
+ * browser, so [shouldRouteExternally] no longer sends Google auth out:
+ * the app's WebViews load those pages themselves with a plain Chrome
+ * mobile agent (no `wv` token), which is what the agent browser already
+ * uses. When Google still refuses a page, the in-app sign-in browser
+ * (InAppOAuthActivity) shows a plain message with a one-tap "open in
+ * Chrome" button; that button is the only path that still uses a Custom
+ * Tab, and only when the person taps it.
  */
 object GoogleAuthRouter {
     private const val TAG = "GoogleAuthRouter"
 
     /**
-     * Domains that, when navigated to from any in-app WebView, must be
-     * handed off to Chrome Custom Tab. Subdomains match (suffix check).
+     * Domains that used to be handed off to Chrome Custom Tab. Subdomains
+     * match (suffix check). Kept so callers and the in-app sign-in browser
+     * can tell a Google auth page from any other page.
      */
     private val GOOGLE_AUTH_HOSTS = listOf(
         "accounts.google.com",
@@ -37,17 +44,32 @@ object GoogleAuthRouter {
         "accounts.youtube.com",
     )
 
-    /** Returns true if [url] should be opened externally (Custom Tab). */
-    fun shouldRouteExternally(url: String?): Boolean {
+    /** Returns true if [url] is on a Google sign-in / OAuth host. */
+    fun isGoogleAuthUrl(url: String?): Boolean {
         if (url.isNullOrEmpty()) return false
         val host = runCatching { URI(url).host?.lowercase() }.getOrNull() ?: return false
         return GOOGLE_AUTH_HOSTS.any { host == it || host.endsWith(".$it") }
     }
 
     /**
+     * Whether [url] should be opened outside the app's WebView.
+     *
+     * nanoMuse: always false. Google auth stays in the WebView; see the
+     * class comment. The Custom Tab fallback lives in [openInCustomTab]
+     * and is only used when the person taps it after Google refuses the
+     * in-app page.
+     */
+    fun shouldRouteExternally(url: String?): Boolean {
+        return false
+    }
+
+    /**
      * Launch [url] in a Chrome Custom Tab. Falls back to a plain
      * ACTION_VIEW Intent if Custom Tabs is unavailable on the device
      * (e.g. no Chrome / WebView-only ROM).
+     *
+     * nanoMuse: only the in-app sign-in browser's Google-blocked fallback
+     * calls this, when the person taps "Open in Chrome".
      */
     fun openInCustomTab(context: Context, url: String) {
         try {

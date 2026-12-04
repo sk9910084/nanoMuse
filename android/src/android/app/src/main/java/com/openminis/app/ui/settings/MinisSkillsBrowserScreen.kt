@@ -159,15 +159,11 @@ fun MinisSkillsBrowserScreen(
                             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                                 val ctx = view?.context ?: return false
                                 val urlStr = request?.url?.toString()
-                                // T234: Google permanently disallows WebView
-                                // for sign-in / OAuth. Hand auth-domain nav
-                                // to Chrome Custom Tab.
-                                if (com.openminis.app.browser.GoogleAuthRouter.shouldRouteExternally(urlStr)) {
-                                    if (urlStr != null) {
-                                        com.openminis.app.browser.GoogleAuthRouter.openInCustomTab(ctx, urlStr)
-                                    }
-                                    return true
-                                }
+                                // nanoMuse (was T234): Google auth stays in
+                                // this WebView. The sign-in happens in the
+                                // app, not in the phone's own browser;
+                                // GoogleAuthRouter.shouldRouteExternally no
+                                // longer sends it out.
                                 // T134: hand off intent:// / market:// /
                                 // tel: / mailto: links to the system so the
                                 // user doesn't see ERR_UNKNOWN_URL_SCHEME.

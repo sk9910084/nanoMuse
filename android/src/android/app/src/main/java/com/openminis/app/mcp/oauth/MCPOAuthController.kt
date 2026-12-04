@@ -1,8 +1,6 @@
 package com.openminis.app.mcp.oauth
 
 import android.content.Context
-import android.net.Uri
-import androidx.browser.customtabs.CustomTabsIntent
 import com.openminis.app.auth.OAuthCallbackServer
 import com.openminis.app.logging.AppLogger
 // nanoMuse: Safe JSON token negotiation and localized exchange failures.
@@ -95,11 +93,15 @@ class MCPOAuthController(private val context: Context) {
                         callbackServer = null
                     }
 
+                    // nanoMuse: the authorization page opens in the in-app browser
+                    // (InAppOAuthActivity) instead of a Chrome Custom Tab, so sign-in
+                    // never leaves nanoMuse for the phone's own browser. The loopback
+                    // redirect is still caught by the callback server above; the
+                    // activity closes itself when it sees it.
                     // Do NOT set FLAG_ACTIVITY_NEW_TASK — MainActivity is
                     // singleTask (matches ClaudeOAuthManager's note about IME).
-                    CustomTabsIntent.Builder().setShowTitle(true).build()
-                        .launchUrl(context, Uri.parse(authUrl))
-                    AppLogger.info(TAG, "[Authorize] '$server' opened Custom Tab")
+                    io.github.nanomuse.auth.InAppOAuthActivity.start(context, authUrl, redirect)
+                    AppLogger.info(TAG, "[Authorize] '$server' opened in-app browser")
                 }
             } finally {
                 callbackServer?.stop()

@@ -71,6 +71,8 @@ export const CATALOGUE: CatalogueEntry[] = [
     about: { en: 'Meeting transcripts, summaries and action items.', zh: '会议转写、摘要与待办事项。' } },
   { id: 'calcom', name: 'Cal.com', category: 'work', url: 'https://mcp.cal.com/mcp', auth: { kind: 'oauth' }, docs: 'https://cal.com/help/mcp', icon: 'caldotcom', color: '#292929',
     about: { en: 'Bookings, availability and event types.', zh: '预约、空闲时段与活动类型。' } },
+  { id: 'composio', name: 'Composio', category: 'work', url: 'https://connect.composio.dev/mcp', auth: { kind: 'oauth' }, docs: 'https://composio.dev', color: '#111111',
+    about: { en: 'Connect 2,000+ apps: YouTube, Gmail, Slack, GitHub and more, through one connection.', zh: '一次连接使用 2,000 多个应用：YouTube、Gmail、Slack、GitHub 等。' } },
 
   // ---- talk
   { id: 'slack', name: 'Slack', category: 'talk', url: 'https://mcp.slack.com/mcp', auth: { kind: 'oauth', clientIdRequired: true, developer: 'https://api.slack.com/apps' }, docs: 'https://docs.slack.dev/ai/mcp-server/', color: '#4A154B',

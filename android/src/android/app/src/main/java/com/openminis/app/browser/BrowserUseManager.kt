@@ -347,16 +347,13 @@ class BrowserUseManager(
                 request: WebResourceRequest,
             ): Boolean {
                 val urlStr = request.url?.toString()
-                // T234: Google permanently disallows WebView for sign-in /
-                // OAuth. Hand any auth-domain navigation to Chrome Custom
-                // Tab so the user can complete login in their real Chrome
-                // session instead of hitting 403 disallowed_useragent.
-                if (GoogleAuthRouter.shouldRouteExternally(urlStr)) {
-                    if (urlStr != null) {
-                        GoogleAuthRouter.openInCustomTab(view.context, urlStr)
-                    }
-                    return true
-                }
+                // nanoMuse (was T234): Google auth stays in this WebView.
+                // The sign-in happens in the app, not in the phone's own
+                // browser; GoogleAuthRouter.shouldRouteExternally no longer
+                // sends it out. A Google page that still refuses the WebView
+                // shows Google's own error, and the in-app sign-in browser
+                // (used for provider and MCP logins) offers the Chrome
+                // fallback when the person taps it.
                 // T134: route intent://, market://, tel:, mailto:, … out
                 // of the WebView so they reach the matching app instead of
                 // surfacing as ERR_UNKNOWN_URL_SCHEME.

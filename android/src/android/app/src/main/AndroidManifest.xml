@@ -490,6 +490,15 @@
             </intent-filter>
         </activity>
 
+        <!-- nanoMuse: in-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity). Hosts the
+             login / OAuth page inside the app so sign-in never leaves for the phone's own browser.
+             Launched explicitly by OAuthManager and MCPOAuthController; no intent filter. -->
+        <activity
+            android:name="io.github.nanomuse.auth.InAppOAuthActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Minis"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Agent foreground service -->
         <!-- T-android-fgs-timeout-crash: type=mediaPlayback to escape the
              dataSync 6h cap. See FOREGROUND_SERVICE_MEDIA_PLAYBACK

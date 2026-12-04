@@ -1,7 +1,6 @@
 package com.openminis.app.auth
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
@@ -177,10 +176,11 @@ abstract class OAuthManager(
         callbackServer?.start()
 
         val url = buildAuthorizationUrl()
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(intent)
+        // nanoMuse: sign-in stays inside the app. The authorization page opens in the in-app
+        // browser (InAppOAuthActivity) instead of the phone's own browser (ACTION_VIEW), so a
+        // login or "Sign in with Google" tap never leaves nanoMuse. The loopback redirect is
+        // still caught by the callback server above; the activity closes itself when it sees it.
+        io.github.nanomuse.auth.InAppOAuthActivity.start(context, url, redirectUri)
     }
 
     suspend fun exchangeCode(code: String): Boolean = withContext(Dispatchers.IO) {

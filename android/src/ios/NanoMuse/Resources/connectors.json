@@ -234,6 +234,21 @@
       }
     },
     {
+      "id": "composio",
+      "name": "Composio",
+      "category": "work",
+      "url": "https://connect.composio.dev/mcp",
+      "auth": {
+        "kind": "oauth"
+      },
+      "docs": "https://composio.dev",
+      "color": "#111111",
+      "about": {
+        "en": "Connect 2,000+ apps: YouTube, Gmail, Slack, GitHub and more, through one connection.",
+        "zh": "一次连接使用 2,000 多个应用：YouTube、Gmail、Slack、GitHub 等。"
+      }
+    },
+    {
       "id": "slack",
       "name": "Slack",
       "category": "talk",

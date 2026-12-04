@@ -78,6 +78,13 @@ class WebViewHolder(
         // implicitly via WebViewAssetLoader's defaults.
         settings.useWideViewPort = true
         settings.loadWithOverviewMode = true
+        // nanoMuse: a plain Chrome mobile agent, no `wv` token. The stock
+        // WebView agent is recognisable as a WebView, so Google refuses
+        // sign-in pages in this preview (403 disallowed_useragent). The
+        // Chrome agent is what the agent browser and the in-app sign-in
+        // browser use; mobileUserAgent below now captures it, so toggling
+        // out of desktop mode restores it.
+        settings.userAgentString = io.github.nanomuse.auth.InAppAuthWebView.CHROME_MOBILE_UA
         mobileUserAgent = settings.userAgentString
         // T-android-webview-v3-port: enable first- + third-party cookies so
         // the in-chat preview matches Chrome cookie semantics. Without
@@ -101,14 +108,10 @@ class WebViewHolder(
                 request: android.webkit.WebResourceRequest,
             ): Boolean {
                 val urlStr = request.url?.toString()
-                // T234: Google permanently disallows WebView for sign-in /
-                // OAuth. Hand auth-domain navigation to Chrome Custom Tab.
-                if (com.openminis.app.browser.GoogleAuthRouter.shouldRouteExternally(urlStr)) {
-                    if (urlStr != null) {
-                        com.openminis.app.browser.GoogleAuthRouter.openInCustomTab(view.context, urlStr)
-                    }
-                    return true
-                }
+                // nanoMuse (was T234): Google auth stays in this WebView.
+                // The sign-in happens in the app, not in the phone's own
+                // browser; GoogleAuthRouter.shouldRouteExternally no longer
+                // sends it out.
                 // T134: intent:// / market:// / tel: / mailto: get routed
                 // out instead of trying to load as a page.
                 // [T-android-user-initiated-scheme-dispatch] This WebView is

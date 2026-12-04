@@ -1441,4 +1441,12 @@
     <string name="nm_hands_wireless_repair_sub">Run pairing again if Android cleared paired devices or authorization expired</string>
     <string name="nm_codex_catalogue_fallback">Could not refresh the Codex model list. Showing saved or built-in models.</string>
     <string name="nm_chat_setup_failed">Could not prepare this message. Check that the conversation still exists and the device has free space.</string>
+
+    <!-- In-app sign-in browser (io.github.nanomuse.auth.InAppOAuthActivity): the login page stays inside the app -->
+    <string name="nm_inapp_oauth_title">Sign in</string>
+    <string name="nm_inapp_oauth_close">Close</string>
+    <string name="nm_inapp_oauth_google_blocked_title">Google will not sign in here</string>
+    <string name="nm_inapp_oauth_google_blocked_body">Google refused this sign-in page inside the app. You can finish it in Chrome instead; the app still catches the sign-in when Chrome comes back.</string>
+    <string name="nm_inapp_oauth_open_in_chrome">Open in Chrome</string>
+    <string name="nm_inapp_oauth_stay_here">Stay here</string>
 </resources>

@@ -54,6 +54,8 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Android
 
+- Moved provider and MCP sign-in into the app's own sign-in browser, so a login or "Sign in with Google" tap no longer leaves nanoMuse for the phone's browser. When Google refuses the in-app page, the browser offers a one-tap "Open in Chrome" fallback.
+- Added Composio to the Connectors catalogue, so one tap connects 2,000+ apps (YouTube, Gmail, Slack, GitHub and more) through Composio's OAuth sign-in.
 - Enabled Feed preparation from new chat messages and goal deadline notifications by default while preserving saved off choices, memory exclusions and system notification permissions. Older check-in-only chat references stayed out of model preparation.
 - Blocked repeated Android Hands input and short navigation cycles before dispatch, and fed screenshot progress back to the screen model. Persistent repeats stopped instead of consuming the full task time limit. For #991.
 - Created the avatar directory before importing a personal clip, so a first import no longer required a generated avatar. For #990.

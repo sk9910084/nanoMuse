@@ -86,7 +86,7 @@ Decisions this list rests on (see [design.md](design.md) for the reasoning): the
 - [x] Logged-in requests from scripts: `nanomuse-browser fetch URL [--post BODY]`, `nanomuse-browser profile` (§3); exporting a cookie file stays P2
 - [x] Document: Google login does not work inside a WebView; scanning a QR code on the same phone is not possible; passkeys are not portable; [browser.md](browser.md)
 - [x] Unit tests: backend parity, protocol decoding, the Sentinel unchanged; `tests/test_browser.py`, `tests/test_bridge.py`
-- [ ] Google domains → Custom Tabs automatically (today: the sheet's "open in the system browser" arrow; automatic hand-off is P2 because a login made there does not reach the WebView anyway)
+- [x] Google domains stay in the app's WebView and in the in-app sign-in browser; the Custom Tab is only a one-tap fallback the person chooses when Google refuses the in-app page (was: automatic hand-off to Custom Tabs)
 
 ---
 
