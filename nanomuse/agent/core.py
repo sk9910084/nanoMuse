@@ -24,11 +24,34 @@ from nanomuse.llm.vision import keep_newest_images
 from nanomuse.logger import logger
 from nanomuse.memory import MemoryItem, MemoryStore
 from nanomuse.runtime import device
-from nanomuse.schema import AgentState, Attachment, Message, RiskLevel, Role, ToolResult, new_id
+from nanomuse.schema import (
+    AgentState,
+    Attachment,
+    Message,
+    RiskLevel,
+    Role,
+    ToolCall,
+    ToolResult,
+    new_id,
+)
 from nanomuse.sentinel import AuditLog, Sentinel
 from nanomuse.skills import SkillLibrary
-from nanomuse.tools.base import ToolCollection
+from nanomuse.tools.base import BaseTool, CallAssessment, ToolCollection
 from nanomuse.ui import UI
+
+MAX_SANDBOX_WRITE_RETRIES = 2
+SANDBOX_WRITE_RETRY_DELAYS = (0.2, 0.5)
+
+
+def _format_retry_summary(retries: list[dict[str, Any]]) -> str:
+    parts = []
+    for entry in retries:
+        outcome = "succeeded" if entry["ok"] else f"failed: {entry['last_error']}"
+        parts.append(
+            f"{entry['summary']} (retried {entry['retries']} time(s) after "
+            f"'{entry['first_error']}'; {outcome})"
+        )
+    return "[Retry summary] " + "; ".join(parts)
 
 
 class Incoming:
@@ -101,6 +124,9 @@ class MuseAgent:
         self.messages: list[Message] = []
         self.state = AgentState.IDLE
         self.turns = 0
+        self.last_retry_summary = ""
+        self.last_stop_reason = ""
+        self.last_turn_calls: list[dict[str, Any]] = []
         # Optional queue of user messages that arrive *while* a run is in progress (the app
         # lets you interrupt or pile on requests). They are folded into the conversation
         # before the next model call instead of waiting for the current run to finish.
@@ -455,6 +481,9 @@ class MuseAgent:
     ) -> str:
         if self.state == AgentState.RUNNING:
             raise RuntimeError("agent is already running")
+        self.last_retry_summary = ""
+        self.last_stop_reason = ""
+        self.last_turn_calls = []
         token = task_budget.begin(self.settings.agent.budget, inherit=False)
         budget = task_budget.current()
         assert budget is not None
@@ -470,10 +499,13 @@ class MuseAgent:
                 raise
             reason = exc.reason if isinstance(exc, task_budget.BudgetExceeded) else "time"
             budget.stopped = reason
+            self.last_stop_reason = f"budget:{reason}"
             reply_language = language or self.ui_language or self.settings.agent.language
             if reply_language in ("", "auto"):
                 reply_language = "zh" if prompts.detect_language(user_input) == "Chinese" else "en"
             final = task_budget.BudgetExceeded(reason).message(reply_language)
+            if self.last_retry_summary:
+                final = f"{final}\n\n{self.last_retry_summary}"
             self._repair_dangling_tool_calls(reason=final)
             self.messages.append(Message.assistant(final))
             self.ui.on_assistant_message(final, None)
@@ -606,25 +638,29 @@ class MuseAgent:
             raise RuntimeError("agent is already running")
         self.state = AgentState.RUNNING
         self.turns += 1
-        if language:
-            self.ui_language = language
-        user_input = self._expand_skill(user_input)
-        request = self.user_message(user_input, files)
-        request.meta["turn_start"] = True
-        self.messages.append(request)
-        attached = {"files": [a.path for a in files]} if files else {}
-        self.audit.record("user_message", content=user_input, **attached)
-        system_prompt = self.build_system_prompt(user_input, await self.recall_for(user_input))
-        tool_params = self.tools.to_params()
         final: str | None = None
-        step = 0
-        empty_replies = 0
-        task_token = self.sentinel.begin_task(
-            purpose or user_input, conversation=self.conversation_id, execution_llm=self.llm
-        )
-        session_token = llm_session.enter(self.session_id)
-        turn_token = llm_session.begin_turn(run, self.turns)
+        turn_retries: list[dict[str, Any]] = []
+        task_token: Any = None
+        session_token: Any = None
+        turn_token: Any = None
         try:
+            if language:
+                self.ui_language = language
+            user_input = self._expand_skill(user_input)
+            request = self.user_message(user_input, files)
+            request.meta["turn_start"] = True
+            self.messages.append(request)
+            attached = {"files": [a.path for a in files]} if files else {}
+            self.audit.record("user_message", content=user_input, **attached)
+            system_prompt = self.build_system_prompt(user_input, await self.recall_for(user_input))
+            tool_params = self.tools.to_params()
+            step = 0
+            empty_replies = 0
+            task_token = self.sentinel.begin_task(
+                purpose or user_input, conversation=self.conversation_id, execution_llm=self.llm
+            )
+            session_token = llm_session.enter(self.session_id)
+            turn_token = llm_session.begin_turn(run, self.turns)
             while step < self.settings.agent.max_steps:
                 step += 1
                 if self._drain_inbox():
@@ -681,10 +717,12 @@ class MuseAgent:
                 if not response.tool_calls:
                     if response.content:
                         final = response.content
+                        self.last_stop_reason = "normal"
                         break
                     empty_replies += 1
                     if empty_replies >= 2:
                         final = ""
+                        self.last_stop_reason = "normal"
                         break
                     self.messages.append(
                         Message.user(
@@ -700,6 +738,7 @@ class MuseAgent:
                     if budget is not None:
                         budget.check()
                     tool = self.tools.get(call.name)
+                    assessment = None
                     if tool is None:
                         summary = f"{call.name}(?)"
                     elif "__raw__" in call.arguments:
@@ -707,18 +746,32 @@ class MuseAgent:
                         summary = f"{call.name}: arguments cut off ({len(raw)} chars)"
                     else:
                         try:
-                            summary = tool.assess(call.arguments).summary
+                            assessment = tool.assess(call.arguments)
+                            summary = assessment.summary
                         except Exception as exc:  # noqa: BLE001
                             # the gate's assess will fail the same way, as a tool result
                             summary = f"{call.name}: bad arguments ({type(exc).__name__})"
                     self.ui.on_tool_call(call, summary)
+                    call_entry: dict[str, Any] = {
+                        "call_id": call.id,
+                        "tool": call.name,
+                        "ok": None,
+                        "blocked": False,
+                    }
+                    self.last_turn_calls.append(call_entry)
                     if tool is None:
                         result = ToolResult.fail(
                             f"unknown tool '{call.name}'. Available tools: {', '.join(t.name for t in self.tools)}"
                         )
                     else:
-                        result = await self.sentinel.guard(call, tool)
+                        result, retry_info = await self._execute_with_bounded_retry(
+                            call, tool, assessment, summary
+                        )
+                        if retry_info is not None:
+                            turn_retries.append(retry_info)
                     self.ui.on_tool_result(call, result)
+                    call_entry["ok"] = result.ok
+                    call_entry["blocked"] = result.blocked
                     tool_message = Message.tool(result.for_model(), call.id, call.name)
                     tool_message.meta["tool_ok"] = result.ok  # read by the task ledger
                     self.messages.append(tool_message)
@@ -726,6 +779,12 @@ class MuseAgent:
                         pictures.extend(result.images)
                     if result.stop:
                         final = result.output
+                        self.last_stop_reason = (
+                            "terminate_failure"
+                            if call.name == "terminate"
+                            and call.arguments.get("status") == "failure"
+                            else "normal"
+                        )
                         stop = True
                 if stop:
                     break
@@ -763,16 +822,106 @@ class MuseAgent:
                 self.messages.append(response.to_message())
                 self.ui.on_assistant_message(response.content, response.reasoning)
                 final = response.content or "(step limit reached)"
+                self.last_stop_reason = "step_limit"
             self.state = AgentState.FINISHED
+        except asyncio.CancelledError:
+            self._repair_dangling_tool_calls(reason="Cancelled before this tool finished.")
+            self.state = AgentState.IDLE
+            raise
         except Exception:
             self.state = AgentState.ERROR
             raise
         finally:
-            llm_session.end_turn(turn_token)
-            llm_session.leave(session_token)
-            self.sentinel.end_task(task_token)
+            text = final or ""
+            if turn_retries:
+                note = _format_retry_summary(turn_retries)
+                self.last_retry_summary = note
+                text = f"{text}\n\n{note}" if text else note
+                final = text
+                if (
+                    self.state == AgentState.FINISHED
+                    and self.messages
+                    and self.messages[-1].role == Role.ASSISTANT
+                ):
+                    existing = self.messages[-1].content or ""
+                    self.messages[-1].content = f"{existing}\n\n{note}" if existing else note
+            if turn_token is not None:
+                llm_session.end_turn(turn_token)
+            if session_token is not None:
+                llm_session.leave(session_token)
+            if task_token is not None:
+                self.sentinel.end_task(task_token)
             self._save_session()
-        return final or ""
+        return text
+
+    async def _execute_with_bounded_retry(
+        self,
+        call: ToolCall,
+        tool: BaseTool,
+        assessment: CallAssessment | None,
+        summary: str,
+    ) -> tuple[ToolResult, dict[str, Any] | None]:
+        """Retry only idempotent in-sandbox writes up to MAX_SANDBOX_WRITE_RETRIES,
+        rechecking eligibility and routing every attempt through Sentinel."""
+        result = await self.sentinel.guard(call, tool)
+
+        identity = assessment.retry_identity if assessment is not None else None
+        if (
+            result.ok
+            or result.blocked
+            or assessment is None
+            or not assessment.permits_retry(identity)
+        ):
+            return result, None
+
+        first_error = result.error or "unknown error"
+        retries = 0
+        for retry_num in range(1, MAX_SANDBOX_WRITE_RETRIES + 1):
+            try:
+                fresh_assessment = tool.assess(call.arguments)
+            except Exception:  # noqa: BLE001
+                break
+            if not fresh_assessment.permits_retry(identity):
+                break
+            budget = task_budget.current()
+            if budget is not None:
+                budget.check()
+            delay = SANDBOX_WRITE_RETRY_DELAYS[
+                min(retry_num - 1, len(SANDBOX_WRITE_RETRY_DELAYS) - 1)
+            ]
+            if delay > 0:
+                await asyncio.sleep(delay)
+            try:
+                fresh_assessment = tool.assess(call.arguments)
+            except Exception:  # noqa: BLE001
+                break
+            if not fresh_assessment.permits_retry(identity):
+                break
+            if budget is not None:
+                budget.check()
+            self.ui.warn(f"Retrying {summary} ({retry_num}/{MAX_SANDBOX_WRITE_RETRIES})")
+            result = await self.sentinel.guard(call, tool, retry_identity=identity)
+            retries = retry_num
+            if result.ok or result.blocked:
+                break
+
+        if retries == 0:
+            return result, None
+
+        note = f"[retried {retries} time(s) inside sandbox; initial error: {first_error}]"
+        if result.ok:
+            result.output = f"{result.output}\n{note}" if result.output else note
+        elif result.error:
+            result.error = f"{result.error} {note}"
+        else:
+            result.error = note
+        return result, {
+            "summary": summary,
+            "retries": retries,
+            "ok": result.ok,
+            "first_error": first_error,
+            "last_error": result.error or "",
+        }
 
     # ------------------------------------------------------------------ session persistence
     def reset(self) -> None:

@@ -22,7 +22,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.Job // nanoMuse: bind the socket to this request's producer.
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collect
@@ -179,7 +181,7 @@ class OpenAIProvider private constructor(
          * identifier could be rejected even when a newer model catalogue
          * advertised the model as available.
          */
-        internal const val CODEX_CLIENT_VERSION = "0.162.1"
+        internal const val CODEX_CLIENT_VERSION = "0.171.0"
 
         /**
          * [T-android-stale-conn-retry-hang] Streaming time-to-first-byte
@@ -399,7 +401,8 @@ class OpenAIProvider private constructor(
      * Only meaningful on the Codex OAuth path; everything else (the GPT-5.x
      * Codex models and their existing OAuth flow) is untouched by this gate.
      */
-    private val isCodexImageModel: Boolean get() = isOAuth && model.id == "gpt-image-2"
+    // nanoMuse: the OAuth catalogue and routing share the supported image-tool IDs.
+    internal val isCodexImageModel: Boolean get() = isOAuth && OpenAIModelsApi.codexImageModels.any { it.id == model.id }
 
     private suspend fun getToken(): String {
         oauthTokenProvider?.let { return it() }
@@ -668,7 +671,7 @@ class OpenAIProvider private constructor(
             // normal Responses tool shape.
             com.openminis.app.logging.AppLogger.info(
                 "OpenAIProvider",
-                "[ModelUseRoute] gpt-image-2 → route=codex-backend " +
+                "[ModelUseRoute] ${model.id} → route=codex-backend " +
                     "url=chatgpt.com/backend-api/codex/responses isOAuth=$isOAuth " +
                     "hasAccountId=${codexAccountId != null}",
             )
@@ -748,6 +751,13 @@ class OpenAIProvider private constructor(
         // (b) evict THIS ONE connection on timeout.
         val watchState = CallWatchState()
         val call = client.newCall(request.newBuilder().tag(CallWatchState::class.java, watchState).build())
+        // nanoMuse: a blocked execute()/readLine() cannot reach an awaitClose at the end of the
+        // stream. A child Job with no work completes as soon as its producer is cancelled.
+        val transport = Job(coroutineContext.job)
+        transport.invokeOnCompletion { cause -> if (cause != null) call.cancel() }
+        channel.invokeOnClose { cause ->
+            if (cause == null) transport.complete() else transport.cancel()
+        }
         // [T-android-stale-conn-retry-hang] Time-to-first-byte watchdog. A
         // request written into a dead pooled h2 tunnel (local proxy socket
         // survives a network flap) produces NO further events — no headers,
@@ -806,6 +816,7 @@ class OpenAIProvider private constructor(
         val response = try {
             call.execute()
         } catch (e: IOException) {
+            coroutineContext.ensureActive() // nanoMuse: a cancelled decision must not be retried as a network error.
             if (ttfbTimedOut.get()) {
                 throw LLMError.TransientError(
                     "no response from server (${STREAM_TTFB_TIMEOUT_MS / 1000}s TTFB) — check network/proxy",
@@ -889,10 +900,6 @@ class OpenAIProvider private constructor(
                 response.close()
             }
             channel.close()
-            awaitClose {
-                try { call.cancel() } catch (_: Exception) {}
-                try { response.close() } catch (_: Exception) {}
-            }
             return@callbackFlow
         }
 
@@ -1490,6 +1497,7 @@ class OpenAIProvider private constructor(
             // nanoMuse: a real user cancellation stays cancellation; transport failures
             // close the channel with an LLMError so retry/error UI can observe them.
             if (e is CancellationException) throw e
+            coroutineContext.ensureActive() // nanoMuse: the blocked SSE read may have been released by cancellation.
             // T321: never silently swallow — log message + top-3 stack frames.
             val frames = e.stackTrace.take(3).joinToString(" | ") { "${it.className}.${it.methodName}:${it.lineNumber}" }
             com.openminis.app.logging.AppLogger.error(
@@ -1504,15 +1512,6 @@ class OpenAIProvider private constructor(
             runCatching { response.close() }
         }
         channel.close()
-        // T171: when the coroutine is cancelled (user tapped stop), the
-        // reader loop above is suspended inside the OkHttp source — only
-        // call.cancel() will tear the socket down promptly. response.close()
-        // is also explicit so connection-pool leaks are impossible if cancel
-        // races with the finally block.
-        awaitClose {
-            try { call.cancel() } catch (_: Exception) {}
-            try { response.close() } catch (_: Exception) {}
-        }
     }
 
     // MARK: - Raw Passthrough [T-android-model-use-passthrough-mode]
@@ -2626,7 +2625,7 @@ class OpenAIProvider private constructor(
      * instruction. The <prompt> is the latest user text — plain string content
      * or the concatenated text parts of the last user message.
      */
-    private fun buildCodexImageBody(messages: List<LLMMessage>): JSONObject {
+    internal fun buildCodexImageBody(messages: List<LLMMessage>): JSONObject { // nanoMuse: covered by catalogue wire tests
         val lastUser = messages.lastOrNull { it.role == LLMMessage.Role.USER }
         val prompt = lastUser?.let { m ->
             m.content.takeIf { it.isNotBlank() }
@@ -2641,7 +2640,11 @@ class OpenAIProvider private constructor(
                 put("content", "Use the image generation tool to create: $prompt")
             }))
             put("store", false)
-            put("tools", JSONArray().put(JSONObject().put("type", "image_generation")))
+            // nanoMuse: the original image tool uses its default. Variants specify the selected image model.
+            put("tools", JSONArray().put(JSONObject().apply {
+                put("type", "image_generation")
+                if (model.id != "gpt-image-2") put("model", model.id)
+            }))
             put("reasoning", JSONObject().put("effort", "low"))
             put("include", JSONArray())
             put("tool_choice", "auto")

@@ -38,6 +38,18 @@ desktop, and it installs over the old one (same application id).
 
 Levea is listed under **Design** in Connectors. Connect with its OAuth sign-in to edit videos, add captions and export MP4 files. Its tools follow the same approval rules as other MCP connectors.
 
+MCP connectors accept tool lists in JSON or server-sent events (SSE), including CRLF event separators and JSON split across multiple data lines. Disabled tools are removed from the list advertised to the agent in either format.
+
+On Linux and macOS, **Settings → General → About** shows the installed version and the latest published release. A local test build can be newer than the published release.
+
+If the desktop host exits after startup, the app tries to restart it once. After ten minutes of running, the host can restart automatically again. Two exits in quick succession open the recovery dialog. Timeout errors from sync, account and model refresh requests include the operation name and wait time.
+
+## Following public sources
+
+In Feed settings, *Public sources* lists accounts, projects, researchers, topics and websites nanoMuse can check for you. For example, mentioning a repository you maintain can start a watch for issues there. Repeated references can suggest a source for confirmation. A site can advertise its own RSS or Atom feed. You can follow, pause or dismiss individual sources. The first read establishes a baseline. With desktop running, daily preparation and chat check-ins enabled, a relevant new item can start a conversation in your main chat. Read the [source coverage](app.md#following-public-sources-over-time) for the research identifiers, polling intervals and limits.
+
+To also see these updates on your phone, turn on conversation sync for both devices. Sharing public updates is on by default in this computer’s Feed settings, unless you previously turned it off. Future messages based only on public evidence can then appear in the main chat of the same account. Older updates are not copied, and messages based on private sources stay on this computer.
+
 ## Updating on Windows
 
 The Windows x64 app checks for a newer stable release after starting and every six
@@ -128,6 +140,8 @@ Replace the relay address and AppImage path, then register or sign in on that re
 
 ## What it is
 
+The desktop window keeps navigation within the local Host and bundled pages. Web links outside the Host open in your browser. Local file URLs outside the shell's resources directory are blocked, including encoded paths that lead to a parent directory.
+
 Copy buttons can put text on the clipboard. Right-click selected text to copy it, or
 right-click an editable field to cut, copy, paste or select all. The Edit menu and the
 usual keyboard shortcuts also work. Page scripts cannot read the clipboard; pasting
@@ -210,7 +224,8 @@ speaking as nanoMuse through the `nanomuse` preset, with:
   do. The shell keeps it in `desktop.json` (mode 0600, since the address may carry a
   password) next to *open at login* and puts it on the dsh
   Host's environment at start (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` for SOCKS, `NO_PROXY`
-  with `localhost,127.0.0.1,::1`, `cloud.nanomuse.cn` and the relay the plugin talks to, and
+  with `localhost,127.0.0.1,::1`, `cloud.nanomuse.cn` and the relay named by the trusted
+  `NANOMUSE_CLOUD_URL` launch setting, and
   `NODE_USE_ENV_PROXY=1`, which is what makes Node's fetch read them), so it takes effect
   after a restart; *Restart now* under the row restarts the Host with the window up, and
   asks first when a reply, the hands, a task from another device or an approval is under
@@ -243,7 +258,8 @@ speaking as nanoMuse through the `nanomuse` preset, with:
   `GET /nanomuse/cloud/work` (the aggregate), `POST /work/gate {open}` (the hand-over) and
   `POST /work/stop` (the confirmed end). *Restart now* under the proxy row and the restart
   macOS asks for after a Screen Recording grant go through the same question; the restart
-  of the helper alone does not touch the Host's work.
+  of the helper alone does not touch the Host's work. If a confirmed stop or the restart
+  fails, the restart is cancelled and the work gate is opened again.
 - **Each model call tells the account's record where it sat** (relay 0.31). The harness's
   model adapter sends a provider's headers the same on every request, and a call's
   provenance changes with each, so the `nanoMuse Cloud` provider row points at a loopback
@@ -372,6 +388,8 @@ process before removing the check's data directories.
 
 ## Config and data
 
+When you open a chat synced from your phone or another device, assistant replies display Markdown headings, lists, tables and code blocks. Completed replies in device-bound chats use the same formatting. Your own messages appear as typed. Replies already on this computer show the formatting when you reopen the chat, without syncing again.
+
 Conversation sync pauses before sign-in or sign-out changes the account credentials. Responses from the previous account cannot update the new account's conversations, main chat or sync position, or add context to its model. A local chat created by an earlier sync request remains assigned to that request's account, even if creation finishes during an account switch. Requests already sent to the relay may still finish there.
 
 If sign-in or sign-out stops partway through, sync stays paused after a restart. Sign in again successfully to resume it.
@@ -397,7 +415,7 @@ On Windows, coding-agent `.cmd` launchers must use a supported npm shim or a pla
 
 A device finishing a turn clears only its own working indicator. An older stop notification does not clear a newer indicator from that device.
 
-Account-state saves are queued in order and written to a private temporary file before replacing `cloud.json`. An interrupted write before replacement leaves the previous complete snapshot available.
+Account-state saves are queued in snapshot order. Each private temporary file is flushed before replacing `cloud.json`, and the previous complete state is kept as `cloud.json.bak` with 0600 permissions. The containing directory is flushed where the platform supports it. On startup, a missing or damaged `cloud.json` is restored only from a backup that parses and passes the same state cleaning as the primary file; otherwise startup stops instead of discarding the account or saved permissions.
 
 The desktop keeps at most 64 conversation logs in its sync cache. Older cached entries are read again from disk when needed; saved conversations remain available.
 
@@ -440,7 +458,8 @@ copy is kept as `desktop.json.bak`: a save that fails (a full disk, a crash) lea
 last good settings, and a damaged file is replaced from the copy at the next start. Both
 are readable by the owner alone, as the proxy address may carry a password. *Download your
 agent data* writes its zip one file at a time, leaves out links and anything over 64 MB,
-and removes a password from the proxy address in the `desktop.json` it packs.
+and removes a password from the proxy address in the `desktop.json` it packs. It stops
+instead of producing an invalid zip if the export exceeds 65,000 files or 3 GiB.
 
 Settings → Plugins saves the selected bundles in `profiles/nanomuse/package.json`.
 Startup preserves that list and its order, including plugins you enabled and those you
@@ -498,10 +517,9 @@ restarts and across later key updates instead of merging the full `/models` list
 What a row uses when you have not chosen: the provider new chats answer through, when it
 is one of your own and has a model for the job (its catalogue default); else nanoMuse
 Cloud while signed in only when its live menu offers the job; else the first of your
-providers that can. The hosted Cloud offers chat and screen operation, not media
-generation. The three rows that
+providers that can. Version 1.0.10 uses the [Cloud web tools](cloud.md) for hosted pictures and character video. The three rows that
 follow this order have *Automatic* as their first entry, with the row saying what it gives
-right now (*Currently nanoMuse Cloud · Qwen/Qwen3.6-27B-FP8* for screen operation, say); pick it to drop a choice you
+right now (*Currently nanoMuse Cloud · qwen3.5-397b-a17b* for screen operation, say); pick it to drop a choice you
 made and let the row follow the order again. A chat pick is the default for new chats and
 moves the main chat with it (*Applies to the main chat and to new chats; a side chat keeps
 its model.*); a side chat keeps the model it was given, and the same pick twice writes
@@ -513,7 +531,7 @@ provider "custom"* on every new chat in 0.1.41. Pictures through your own key go
 native image API, OpenRouter's image API, or the OpenAI shape for the rest) and nothing
 is billed to the account; the avatar studio says so in place of the cost line. Clips come
 from Model Studio through your own Bailian key (or a self-hosted relay whose operator
-explicitly enabled its legacy media proxy), never through the public hosted account.
+explicitly enabled its legacy DashScope media proxy). Hosted character video takes a separate portrait and reference audio on the [Cloud web page](cloud.md).
 
 After you save a key, a small card asks *Use it for* with a toggle per thing the key can
 handle, all on; *Use it* switches those rows to that provider, *Not now* changes nothing.
@@ -523,6 +541,11 @@ goes back to its model when the turn ends; the Models page stays as it was. *Use
 chat ticked moves the main chat too. Nothing falls
 back on its own. A failed studio round or clip set asks you to fix or choose a provider of
 your own; there is no hosted Cloud media retry.
+
+If the provider rejects the output token limit, the error card says the turn stopped
+because of that setting and keeps the original error under *What came back*. Retry
+after the model configuration is corrected, or open Settings → Models to choose
+another model. Starting a new chat does not correct an invalid output setting.
 
 While signed in, the page starts with one switch, *Use nanoMuse Cloud models*. Off, the
 account's models leave every picker and the automatic order, the harness's side calls (a
@@ -554,6 +577,15 @@ hidden fallback) console before the token is restricted. The PowerShell child in
 console instead of failing during DLL initialization with `0xC0000142`, including after a
 temporary sandbox directory has been cleaned and recreated. The trampoline does not weaken the
 ACL policy and is not used for full-access commands.
+
+Before starting the Windows host, nanoMuse checks whether a fresh child of the inherited
+temporary directory accepts the sandbox's Low integrity label. If that fails, it tries an
+app-specific directory under local app data, then the desktop's user-data directory. Only
+the host's `TEMP`, `TMP` and `TMPDIR` change; Windows account settings, existing files and
+sandbox restrictions stay unchanged. `desktop.log` records each rejected path, the failed
+stage and error code. If no candidate works, sandbox commands remain blocked: choose a
+writable Windows temporary directory that supports Low integrity labels, fully quit
+nanoMuse, then restart it. Closing the window alone can leave the host running.
 
 A first start can be slow, on Windows in particular. The Host prints its address only once
 every plugin of the profile has been loaded, and a fresh install has some 20 000 files under
@@ -601,6 +633,8 @@ noImage)` and then covered with a `desktopCapturer` frame that was black or stal
 starts the helper at launch (to read the grants and to ask for the missing ones) and
 quits it when it quits; the helper also leaves on its own when the app is gone. It has no
 window and no Dock icon; Activity Monitor lists it as *nanoMuse Computer Use*.
+
+If the helper quits during a click or drag, its next launch checks the recorded mouse button. It releases the button if it is still down. If Accessibility permission was removed, restore it so the next action can finish the release.
 
 What you do, once, on a Mac that has not granted anything yet (checked on macOS 27.0.1,
 Apple silicon):
@@ -774,10 +808,11 @@ warning in the iOS app fails its build: the helper is nanoMuse code.
 - **The AppImage needs FUSE.** It mounts itself at start; when the machine has no
   `libfuse2`, or `fusermount` is not permitted (containers, some corporate images; the log
   says `fusermount: mount failed: Operation not permitted` / `Cannot mount AppImage, please
-  check your FUSE setup`), run it unpacked instead:
-  `./nanoMuse-Desktop-<version>-linux-x64.AppImage --appimage-extract-and-run`, or take the
-  **`.tar.gz`**, the same app as a plain folder: unpack it anywhere and run
-  `./nanomuse-desktop` from it (no FUSE, no root).
+  check your FUSE setup`), place the AppImage in a folder for this version. In that folder,
+  run `./nanoMuse-Desktop-<version>-linux-x64.AppImage --appimage-extract` once. Launch
+  `./squashfs-root/AppRun` each time and keep the folder while the app is open. A second
+  launch in temporary extraction mode can remove files still in use by the first window.
+  You can also unpack the **`.tar.gz`** and run `./nanomuse-desktop` from its folder.
 - **The icon does nothing.** The app allows one instance at a time: a click on the launcher
   while a copy is already running tells *that* copy to show its window. Up to 0.1.36 a copy
   whose window had been closed stayed alive for the tray and did not answer; the click
@@ -824,8 +859,10 @@ warning in the iOS app fails its build: the helper is nanoMuse code.
   about 150 ms per click), and its X11 input region, which Chromium clears whenever the
   window's bounds change, is set again after every such change; should a click ever reach
   the glow anyway, the app sets the region again on the spot and writes one line to the
-  log (`glow: the pointer reached the glow …`). Typing and keys do not move the pointer,
-  so the glow stays up for them and focus is untouched. A window manager is needed for a
+  log (`glow: the pointer reached the glow …`). Repeated changes to the glow bounds keep
+  pending actions waiting for the latest input-region repair instead of leaving an older
+  wait unresolved. Closing the glow releases those waits. Typing and keys do not move the
+  pointer, so the glow stays up for them and focus is untouched. A window manager is needed for a
   sensible picture (without one Electron's capturer can return a black frame; the runtime
   then falls back to its own capture). Steps that act on your behalf (Enter, a submit, heavy shortcuts, clicks on words
   from the sensitive list) wait for the card in the chat or on the capsule; *Allow once*

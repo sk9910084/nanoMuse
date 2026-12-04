@@ -248,6 +248,8 @@ class AgentSettings(BaseModel):
     # model still knows a screenshot was there. 0 = keep every picture.
     max_context_images: int = 4
     show_thinking: bool = False
+    # Opt-in read-only shadow goal evaluation (records to <data_dir>/goal-shadow.db).
+    goal_shadow_eval: bool = False
     # Optional free-text profile injected into the system prompt.
     user_profile: str = ""
     # Extra instructions appended to the system prompt.
@@ -401,14 +403,22 @@ class ContactsSettings(BaseModel):
 
 class SearchSettings(BaseModel):
     """Who answers ``web_search``. DuckDuckGo needs nothing and is the default; Brave,
-    Tavily and Serply want a key, You.com, Parallel and Keenable take one or go without,
+    Tavily, Serply and SpecStream want a key, You.com, Parallel and Keenable take one or go without,
     SearXNG wants the URL of an instance. A failed search falls back to DuckDuckGo once,
     with a note, so a lapsed key does not stop a task."""
 
     provider: Literal[
-        "duckduckgo", "brave", "tavily", "serply", "you", "parallel", "keenable", "searxng"
+        "duckduckgo",
+        "brave",
+        "tavily",
+        "serply",
+        "you",
+        "parallel",
+        "keenable",
+        "specstream",
+        "searxng",
     ] = "duckduckgo"
-    # Brave / Tavily / Serply, You.com, Parallel and Keenable optionally. May be a vault
+    # Brave / Tavily / Serply / SpecStream, You.com, Parallel and Keenable optionally. May be a vault
     # placeholder: the app stores it as {{vault:SEARCH_API_KEY}}.
     api_key: str = ""
     # SearXNG: your instance, e.g. "http://127.0.0.1:8080".
@@ -754,6 +764,10 @@ class Settings(BaseModel):
         return self.data_dir / "goals.db"
 
     @property
+    def goal_shadow_db(self) -> Path:
+        return self.data_dir / "goal-shadow.db"
+
+    @property
     def reminders_db(self) -> Path:
         return self.data_dir / "reminders.db"
 
@@ -888,7 +902,10 @@ def _apply_env_overrides(raw: dict[str, Any]) -> None:
         ("NANOMUSE_SEARCH_BASE_URL", "base_url"),
     ):
         if val := os.environ.get(env):
-            raw.setdefault("connectors", {}).setdefault("search", {})[key] = val
+            search = raw.setdefault("connectors", {}).setdefault("search", {})
+            if key == "provider" and val != search.get("provider", "duckduckgo"):
+                search.pop("api_key", None)
+            search[key] = val
     server = raw.setdefault("server", {})
     if val := os.environ.get("NANOMUSE_SERVER_HOST"):
         server["host"] = val
@@ -1031,8 +1048,11 @@ def apply_app_settings(settings: Settings, data: dict[str, Any]) -> None:
             "you",
             "parallel",
             "keenable",
+            "specstream",
             "searxng",
         ):
+            if web.provider != search["provider"]:
+                web.api_key = ""
             web.provider = search["provider"]
         for key in ("api_key", "base_url"):
             if key in search and search[key] is not None:

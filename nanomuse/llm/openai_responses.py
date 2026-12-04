@@ -33,7 +33,7 @@ from nanomuse.llm.base import (
     split_think,
 )
 from nanomuse.llm.openai_chat import PartialStreamError
-from nanomuse.llm.session import client_headers, new_fallback, session_id
+from nanomuse.llm.session import cache_key, client_headers, new_fallback, session_id
 from nanomuse.llm.vision import content_parts, has_images, model_takes_images, without_images
 from nanomuse.logger import logger
 from nanomuse.schema import Function, LLMResponse, Message, Role, ToolCall, new_id
@@ -50,6 +50,29 @@ _RETRYABLE = (
     openai.InternalServerError,
 )
 
+_BAD_RESPONSE_CODES = {
+    "bad_request",
+    "bio_policy",
+    "data_residency_mismatch",
+    "empty_image_file",
+    "failed_to_download_image",
+    "image_content_policy_violation",
+    "image_file_too_large",
+    "image_file_not_found",
+    "image_parse_error",
+    "image_too_large",
+    "image_too_small",
+    "invalid_base64_image",
+    "invalid_image",
+    "invalid_image_format",
+    "invalid_image_mode",
+    "invalid_image_url",
+    "invalid_prompt",
+    "invalid_request_error",
+    "misalignment_policy_violation",
+    "unsupported_image_media_type",
+}
+
 
 def _response_failure(error: Any) -> openai.APIError:
     """Turn a streamed Responses failure into the SDK class used by normal HTTP failures."""
@@ -61,7 +84,7 @@ def _response_failure(error: Any) -> openai.APIError:
         return openai.RateLimitError(
             message, response=_httpx.Response(429, request=request), body=body
         )
-    if code in ("bad_request", "invalid_request_error"):
+    if code in _BAD_RESPONSE_CODES:
         return openai.BadRequestError(
             message, response=_httpx.Response(400, request=request), body=body
         )
@@ -192,6 +215,9 @@ class OpenAIResponsesLLM(BaseLLM):
             params["tool_choice"] = tool_choice
         if self.settings.extra_body:
             params["extra_body"] = self.settings.extra_body
+        if key := cache_key(str(self.client.base_url), self._session_fallback):
+            # Check the resolved SDK endpoint, including its default and OPENAI_BASE_URL.
+            params["extra_body"] = {"prompt_cache_key": key, **(self.settings.extra_body or {})}
         call = begin_call(self.settings.base_url)
         extra_headers = dict(call.headers)
         if self.session_header:

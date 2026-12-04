@@ -14,6 +14,10 @@ On desktop, each device conversation keeps its own draft while you switch chats.
 
 A message beginning with a device mention uses a separate conversation for that turn. The entry shows the one-off destination. Use `@Device Name [device-id] message` when names are ambiguous. The next ordinary message still goes to the bound device.
 
+A computer running `nanomuse serve` can receive these conversations when remote control is enabled. It records accepted turns in its data directory, scoped to the relay address, verified account and sending device. After a disconnect, the sending device can look up the same conversation and turn IDs. If the computer restarted during a turn, its status is `interrupted`; it does not execute that turn again. Reusing a turn ID with different text, language or first-turn intent returns `conflict`.
+
+The runtime checks that its saved conversation history matches the last checkpoint before accepting a follow-up. A failed session save reports `failed` with `error: "storage"`; cleared, missing or stale history requires a new conversation. Normal local follow-ups update the same checkpoint. During acceptance and execution, local sends and clearing cannot replace the remote input, and deleting or stopping the chat cancels the pending turn. Clearing or deleting also removes cached reply text, retaining a terminal record without reply text to prevent replay. Acceptance and execution share the 15-minute task deadline. These checks do not undo external actions that already finished before a failure or interruption.
+
 The first turn sends `task {text, conversation, turn_id, new_conversation: true, stream: true}`. Follow-ups use the same conversation and a fresh turn UUID with `new_conversation: false`. A missing remembered session reports `context_lost`; only a first turn can create a binding. Calls without `turn_id` retain legacy task behavior.
 
 A definite call rejection before acceptance, such as `no_model` or `denied`, leaves a first conversation unbound. After correcting the setup, the caller may send a new turn with `new_conversation: true`. A returned turn result, including `failed`, or an uncertain delivery never grants permission to recreate the context.
@@ -45,6 +49,15 @@ It is the only way in: the stand-alone host script that paired over the local
 network (0.1.13–0.1.23) is gone, so a computer that is missing from the phone's
 list has, nearly always, signed in with another account; *Settings → Computers*
 on the phone shows which account the phone uses.
+
+When a device reconnects, its new socket replaces the old one before the relay
+closes the old socket. Cleanup from an earlier connection cannot remove the
+replacement from the online device list. Deleting or disabling an account takes
+effect before its live sockets close, so they cannot reconnect during cleanup.
+If reconnect setup is cancelled while the old socket closes, the interrupted
+connection is removed without disturbing a newer replacement.
+Frames arriving from a stopped or replaced socket are discarded, including late
+calls and results; the current connection can continue normally.
 
 ## What you can say
 
@@ -115,16 +128,22 @@ Two kinds of request travel over the hub:
   the caller what to draw, so the run reads the same in the caller's chat as in
   the target's own: `tool {id, name, summary}` when a tool starts and
   `tool_result {id, name, ok, summary}` when it ends (same `id`), `approval
-  {approval_id, preview, risk, reason, device, timeout, grant_key}` and, once decided on
+  {approval_id, preview, risk, reason, device, timeout, grant_target, grant_key}` and, once decided on
   either side, `approval_result {approval_id, status}`, `text {text, interim}`
   for what the Muse says along the way, `image` and `file` for things it made,
   `error`. The `result` frame carries the final answer. A caller draws a `text` in place of the
   text since the last `tool`, so a target may send the growing text of one message more than
   once and the caller shows it as it grows; a target that sends each message once is shown the same.
-  `grant_key` (since 1.0.6) is what an answer remembered on the asking device covers:
-  the runtime sends the key its own grants use (the tool and its target, `shell:git`),
-  the desktop the tool and its whole main argument; a sender without it is remembered
-  by the first 60 characters of `preview`, as before, which two different steps can share.
+  `grant_target` names what a remembered answer covers. It is
+  `{version:1, tool, resource, action}`, where `resource` is the complete Sentinel target or
+  main argument and `action` is `sha256:` plus the digest of the tool and complete canonical
+  arguments. Display-only fields such as `step` do not change the digest. A client validates
+  every field and uses the complete structure together with the sending device, risk class and
+  conversation. An event with no valid `grant_target` can only be allowed once: it cannot match
+  an existing grant and does not show or create conversation or standing grant choices.
+  `grant_key` remains in new events for one release so 1.0.6 clients can read them; new clients
+  never use it as authority. A sender that cannot recover complete canonical arguments omits
+  both grant fields instead of inventing a broader target.
 
 - **Coding agents.** `coding.agents`, `coding.sessions`, `coding.session`,
   `coding.send`, `coding.stop`, `coding.runs`: the Cursor / Codex / Claude Code
@@ -357,15 +376,22 @@ From relay 0.27, a credential owns one Hub identity: its `device.id` and
 `device_kind` (`POST /v1/auth/verify` and `/login`), or else at the first
 accepted `hello` of a credential that was issued without them. The same
 credential may reconnect and replace its own older socket, but `bad_device`
-rejects another id or kind. An id a live key holds is taken over only by a key
-from a later code or password sign-in (the phone signed in again without
-signing out, the runtime's vault was reset, a sign-out that never reached the
-relay): the older key still opens the account but no longer speaks for the
-device. A revoked or lapsed key releases its id. A session key
-(`/v1/auth/session-key`, nanoMuse Web's containers) registers an id nobody
-holds and never takes one over. Existing clients keep their keys and register
-at their next connection; clients that send the identity at sign-in bind it
-there.
+rejects another id or kind. A fresh code or password sign-in that explicitly
+names the same id replaces that installation's older credential. The older key
+still opens the account but no longer speaks for the device. A revoked or
+lapsed key releases its id.
+
+For one compatibility release, an older client may omit both identity fields.
+Its credential binds on its first accepted `hello`, but only to an unused id.
+It cannot take an id already held by a credential that was bound when issued.
+A session key (`/v1/auth/session-key`) is issued with a server-generated
+`computer` reservation. The nanoMuse Web gateway does not know the installation
+id that its container runtime will create, so the runtime's first `computer`
+hello atomically replaces the reservation with its id only when that id is
+unused. The credential is then fixed to that callable computer identity. It
+cannot claim an existing phone or computer. A session key issued before this
+binding existed may use the same free-id path for one compatibility release,
+but only as `computer`. No Hub id or kind environment variable is required.
 
 The agent's name and look are the account's, not a device's: `GET` / `PUT
 /v1/me/profile` on the relay keep them (the dragon, an emoji on a colour, or a

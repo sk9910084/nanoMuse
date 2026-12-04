@@ -25,6 +25,8 @@ NANOMUSE_LIVE=1 NANOMUSE_GOAL_EVAL_OUTPUT=./goal-eval-output \
 
 结果中的 `verified` 表示这项任务的固定判据与实际观察结果相符。`partial`（部分满足）、`unknown`（无法确定）和 `contradicted`（观察结果与判据矛盾）也只描述这些判据，不能直接代表模型的整体能力。检查规则可能识别不了同义表达，也可能误读文本；这十项任务的表现不能推广到其他任务。live 测试只要求评测程序运行结束，不要求模型成功完成任务。
 
+每条判据分为 `tier` 1 档或 2 档（默认 2 档）。当 1 档结果判据在有效证据下未达成（`not_met`）时，整项任务会判为 `contradicted`，不再记作 `partial`：未进入 `lost` 的 1 档结果未达成（含连续未达标）记入 `tier1_failed`，从先前 `met` 回退的判据仍记入 `lost`；证据缺失、过期或无效仍记 `unknown`，互相冲突仍记 `conflict`。这十项任务中，`EXP-C2`、`EXP-C4`、`TKT-C1` 和 `ARC-C5` 属于 1 档。
+
 费用总额保留正负号和小数部分。如果出现互相矛盾的总额，或者数值无法在不损失精度的情况下表示，结果会保持 `unknown`，不会判为通过。
 
 `tasks_v1.json` 中的预期结论对应仓库当前保存的模型回答。更新录制数据后，先人工逐项核对发生变化的结论，再更新预期值。
@@ -44,3 +46,15 @@ NANOMUSE_LIVE=1 NANOMUSE_GOAL_EVAL_OUTPUT=./goal-eval-output \
 读取回答的判据不会猜测否定的意思。如果同一分句中既有结果或车次排除词，又有不、未、没、
 无，且否定字不在该分句的任何状态词或排除词里，判据就记为 unknown。用例也记录了这条
 规则的代价：例如如实说明“因无权限被拒”，也会转人工复核。
+
+## 影子运行账本 {#shadow-run-ledger}
+
+`nanomuse/goals/shadow.py` 提供了默认关闭的 `ShadowGoalObserver` 与独立 SQLite 账本（默认位于
+`data_dir/goal-shadow.db`，即 `Settings.goal_shadow_db`，由 `agent.goal_shadow_eval` 控制开关，默认为 `false`）。
+常驻服务目标 worker、`nanomuse goals run` 与 `nanomuse daemon` 在 `begin_run` 和 `finish_run` 中分配
+`run_id` 与 `attempt`。常驻服务启动时通过 `recover_stale_runs` 将已失活的运行记录记为中断，再重放未完成投递。CLI 目标运行也会在记录新尝试前恢复失活记录，同时保留仍在运行的 CLI 和服务实例。Windows 进程查询失败时保留原运行记录，直到能确认所属进程已经退出。
+覆盖正常完成、执行失败、预算中止、用户停止与停机中断场景，同时排除普通聊天和 `goal_check` 问候提醒；影子观察器本身对 `GoalStore` 保持只读（正常的推进执行仍按原有流程更新目标步骤），遇到冲突时保留首份已提交终态并记录冲突，存储失败时隔离为 `observation_loss` 而不中断主流程；未挂载合约时记为 `contract_missing` 与 `unknown`，已挂载合约但暂无证据采集器时记为 `unknown` 与 `collect_evidence`。连续第三次 `unknown` 会记录为需要人工复核（`escalate`，原因为 `verification_budget_exhausted`），不会自动发起审批或改变目标状态。
+
+接入方通过 `goal_contract_provider` 和 `goal_evidence_collector` 提供合约与证据。这两个回调默认未设置，因此仅开启观察器时，结果会记录为 `unknown`。
+
+观察器不结算排队任务，也不改变投递恢复策略。停止聊天后，尚未开始的持久任务仍保持待执行，原有恢复流程可在重启后继续投递。执行中若在回忆检索或工具调用阶段取消，运行时会重置智能体状态，并为未结束的工具调用补上取消结果，使后续轮次能够继续。
