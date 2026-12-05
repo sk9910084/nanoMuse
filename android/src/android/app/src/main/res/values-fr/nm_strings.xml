@@ -1473,7 +1473,7 @@
     <string name="nm_inapp_oauth_stay_here">Rester ici</string>
     <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
     <string name="nm_live_screen_channel">Écran en direct</string>
-    <string name="nm_live_screen_title">Capture d'écran en direct</string>
-    <string name="nm_live_screen_text">nanoMuse regarde l'écran</string>
+    <string name="nm_live_screen_title">Capture d\'écran en direct</string>
+    <string name="nm_live_screen_text">nanoMuse regarde l\'écran</string>
     <string name="nm_live_screen_stop">Arrêter</string>
 </resources>
