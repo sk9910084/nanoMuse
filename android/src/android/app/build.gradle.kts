@@ -149,14 +149,14 @@ android {
     // library both bundle libonnxruntime.so and libc++_shared.so, so the
     // merge fails without a pick. The two runtimes share the ONNX Runtime
     // C ABI, and the VAD library only needs the runtime to run its Silero
-    // model, so taking the first copy is safe here.
+    // model, so taking the first copy is safe here. The glob covers every
+    // ABI (arm64-v8a, armeabi-v7a, x86, x86_64): an arm64-only list still
+    // failed on the armeabi-v7a copy.
     packaging {
         jniLibs {
             pickFirsts += listOf(
-                "lib/arm64-v8a/libonnxruntime.so",
-                "lib/arm64-v8a/libc++_shared.so",
-                "lib/x86_64/libonnxruntime.so",
-                "lib/x86_64/libc++_shared.so",
+                "**/libonnxruntime.so",
+                "**/libc++_shared.so",
             )
         }
     }
