@@ -330,9 +330,13 @@ dependencies {
     // nanoMuse: GeckoView, the Firefox engine for the in-app sign-in
     // browser. A WebView is recognised by Google and refused (403
     // disallowed_useragent); GeckoView presents as Firefox, so Google
-    // sign-in works inside the app. 161.0.20261130185826 is the current
-    // stable. The arm64-v8a abiFilter keeps only the arm64 native libs.
-    implementation("org.mozilla.geckoview:geckoview:161.0.20261130185826")
+    // sign-in works inside the app. Pinned to 145, not the current stable
+    // 161: 161 requires compileSdk 37 and pulls AndroidX core 1.19.1 and
+    // lifecycle 2.11.0, which also require AGP 9.1.0, while this app builds
+    // on compileSdk 36 and AGP 8.7.3. 145 declares no compileSdk or AGP
+    // minimum and uses core 1.17.0 and lifecycle 2.9.4, so it builds here.
+    // The arm64-v8a abiFilter keeps only the arm64 native libs.
+    implementation("org.mozilla.geckoview:geckoview:145.0.20251124145406")
     // nanoMuse: interpret the packaged public-source rules without a WebView or Java access.
     implementation("org.mozilla:rhino:1.7.15.1")
     implementation("com.squareup.okhttp3:okhttp-sse:4.12.0")
