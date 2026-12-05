@@ -291,6 +291,15 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    // nanoMuse: pin androidx.core to 1.15.0. GeckoView 145 depends on core
+    // 1.17.0, which requires AGP 8.9.1, while this app builds on AGP 8.7.3.
+    // A direct implementation() does not win over a newer transitive
+    // version, so this constraint forces 1.15.0 (the version the app
+    // already pins above) across the graph.
+    constraints {
+        implementation("androidx.core:core:1.15.0")
+        implementation("androidx.core:core-ktx:1.15.0")
+    }
     // ProcessLifecycleOwner — used by XAIOAuthManager to detect Custom
     // Tab dismissal (T-xai-oauth-stop-resume port iOS d1dbdd5d).
     implementation("androidx.lifecycle:lifecycle-process:2.8.7")
