@@ -1475,4 +1475,27 @@
     <string name="nm_live_screen_title">Live na pagkuha ng screen</string>
     <string name="nm_live_screen_text">Tinitingnan ng nanoMuse ang screen</string>
     <string name="nm_live_screen_stop">Itigil</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">Offline na boses</string>
+    <string name="nm_offline_tts_downloading">Dina-download ang modelo ng boses</string>
+    <string name="nm_offline_tts_ready">Handa na ang modelo ng boses</string>
+    <string name="nm_offline_tts_not_downloaded">Hindi pa na-download ang modelo ng boses</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">Mga model sa device</string>
+    <string name="nm_local_model_intro">Libreng mga model na tumatakbo sa teleponong ito, walang key at walang network. Mag-download ng isa, pagkatapos ay piliin ito bilang chat model.</string>
+    <string name="nm_local_model_download">I-download</string>
+    <string name="nm_local_model_downloading">Nagda-download, %1$d%%</string>
+    <string name="nm_local_model_paused">Naka-pause</string>
+    <string name="nm_local_model_downloaded">Na-download</string>
+    <string name="nm_local_model_delete">Tanggalin</string>
+    <string name="nm_local_model_failed">Hindi nagtagumpay ang pag-download</string>
+    <string name="nm_local_model_needs_token">Kailangan ng Hugging Face token</string>
+    <string name="nm_local_model_not_downloaded">Hindi pa na-download</string>
+    <string name="nm_local_model_token_title">Hugging Face token</string>
+    <string name="nm_local_model_token_sub">Mga modelong Gemma lang ang nangangailangan nito. Tanggapin ang lisensya ng Gemma sa Hugging Face, pagkatapos ay mag-paste ng read token dito.</string>
+    <string name="nm_local_model_token_hint">Mag-paste ng Hugging Face read token</string>
+    <string name="nm_local_model_in_memory">Nasa memory</string>
+    <string name="nm_local_model_unload">Alisin sa memory</string>
 </resources>

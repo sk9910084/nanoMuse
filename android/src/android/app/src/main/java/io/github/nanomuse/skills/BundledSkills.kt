@@ -9,6 +9,8 @@ object BundledSkills {
     // nanoMuse: content revisions for the bundled godseye and social-upload skills.
     const val GODSEYE_VERSION = "1.0.0"
     const val SOCIAL_UPLOAD_VERSION = "1.0.0"
+    // nanoMuse: content revision for the bundled offline-tts skill.
+    const val OFFLINE_TTS_VERSION = "1.0.0"
 
     fun creator(context: Context): String =
         context.assets.open("nanomuse/skill-creator.md").bufferedReader().use { it.readText() }
@@ -19,6 +21,10 @@ object BundledSkills {
 
     fun socialUpload(context: Context): String =
         context.assets.open("nanomuse/social-upload.md").bufferedReader().use { it.readText() }
+
+    // nanoMuse: packaged skill markdown for free offline voice (Kokoro and Piper).
+    fun offlineTts(context: Context): String =
+        context.assets.open("nanomuse/offline-tts.md").bufferedReader().use { it.readText() }
 
     fun canEdit(source: String): Boolean = source != "bundled"
 

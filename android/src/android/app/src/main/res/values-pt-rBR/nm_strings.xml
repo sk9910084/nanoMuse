@@ -1476,4 +1476,27 @@
     <string name="nm_live_screen_title">Captura de tela ao vivo</string>
     <string name="nm_live_screen_text">nanoMuse está vendo a tela</string>
     <string name="nm_live_screen_stop">Parar</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">Voz offline</string>
+    <string name="nm_offline_tts_downloading">Baixando modelo de voz</string>
+    <string name="nm_offline_tts_ready">Modelo de voz pronto</string>
+    <string name="nm_offline_tts_not_downloaded">Modelo de voz ainda não baixado</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">Modelos no dispositivo</string>
+    <string name="nm_local_model_intro">Modelos gratuitos que rodam neste telefone, sem chave e sem rede. Baixe um e escolha-o como modelo de chat.</string>
+    <string name="nm_local_model_download">Baixar</string>
+    <string name="nm_local_model_downloading">Baixando, %1$d%%</string>
+    <string name="nm_local_model_paused">Pausado</string>
+    <string name="nm_local_model_downloaded">Baixado</string>
+    <string name="nm_local_model_delete">Excluir</string>
+    <string name="nm_local_model_failed">O download falhou</string>
+    <string name="nm_local_model_needs_token">Precisa de um token do Hugging Face</string>
+    <string name="nm_local_model_not_downloaded">Não baixado</string>
+    <string name="nm_local_model_token_title">Token do Hugging Face</string>
+    <string name="nm_local_model_token_sub">Só os modelos Gemma precisam de um. Aceite a licença Gemma no Hugging Face e cole um token de leitura aqui.</string>
+    <string name="nm_local_model_token_hint">Cole um token de leitura do Hugging Face</string>
+    <string name="nm_local_model_in_memory">Na memória</string>
+    <string name="nm_local_model_unload">Descarregar</string>
 </resources>

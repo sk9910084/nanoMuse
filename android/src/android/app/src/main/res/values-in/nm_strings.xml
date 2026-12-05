@@ -1471,4 +1471,27 @@
     <string name="nm_live_screen_title">Tangkapan layar langsung</string>
     <string name="nm_live_screen_text">nanoMuse sedang melihat layar</string>
     <string name="nm_live_screen_stop">Berhenti</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">Suara luring</string>
+    <string name="nm_offline_tts_downloading">Mengunduh model suara</string>
+    <string name="nm_offline_tts_ready">Model suara siap</string>
+    <string name="nm_offline_tts_not_downloaded">Model suara belum diunduh</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">Model di perangkat</string>
+    <string name="nm_local_model_intro">Model gratis yang berjalan di ponsel ini, tanpa kunci dan tanpa jaringan. Unduh satu, lalu pilih sebagai model chat.</string>
+    <string name="nm_local_model_download">Unduh</string>
+    <string name="nm_local_model_downloading">Mengunduh, %1$d%%</string>
+    <string name="nm_local_model_paused">Dijeda</string>
+    <string name="nm_local_model_downloaded">Diunduh</string>
+    <string name="nm_local_model_delete">Hapus</string>
+    <string name="nm_local_model_failed">Unduhan gagal</string>
+    <string name="nm_local_model_needs_token">Perlu token Hugging Face</string>
+    <string name="nm_local_model_not_downloaded">Belum diunduh</string>
+    <string name="nm_local_model_token_title">Token Hugging Face</string>
+    <string name="nm_local_model_token_sub">Hanya model Gemma yang membutuhkannya. Terima lisensi Gemma di Hugging Face, lalu tempel token baca di sini.</string>
+    <string name="nm_local_model_token_hint">Tempel token baca Hugging Face</string>
+    <string name="nm_local_model_in_memory">Di memori</string>
+    <string name="nm_local_model_unload">Bongkar</string>
 </resources>

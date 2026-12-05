@@ -85,6 +85,20 @@ update*) and offers the download.
    video models* page (typing a model name, what stops without each model, re-checking which
    video models a key can use), also at `minis://settings/media`.
 
+   Free on-device models. Settings → Models also lists models that run on the phone itself,
+   with no key and no network: Qwen2.5 0.5B and 1.5B, Gemma 3 1B, Gemma 3n E2B and Phi-4
+   mini, downloaded as `.task` files from Hugging Face (the Gemma ones need a free Hugging
+   Face account and a read token, the others do not). A downloaded model appears in the chat
+   picker's On-device group, and picking it makes the agent answer with that model, on the
+   phone, with no turn leaving it. Only one model stays loaded at a time, and only the chat
+   slot can use one: an on-device model cannot see pictures or call tools, so it answers in
+   plain text and a turn that sends it a picture fails with a plain error. They are small
+   and slow next to the cloud models, and the files are large (Qwen2.5 0.5B about 546 MB,
+   Gemma 3 1B about 555 MB, Qwen2.5 1.5B about 1.6 GB, Gemma 3n E2B about 3.1 GB, Phi-4
+   mini about 4 GB). The engine is Google's MediaPipe LLM Inference API, which is in
+   maintenance-only mode; its successor is LiteRT-LM, whose models are `.litertlm` bundles
+   instead.
+
 **Use it for.** When a provider of your own is saved, a new one or a key added to one that
 had none, a card asks what this key should handle: one switch per capability the catalogue
 gives the vendor (chat, operating the screen, making pictures, making clips), all on. *Use
@@ -662,7 +676,7 @@ like the Python package's version does.
 | `account/` | Contract C12 (0.1.40, [sync.md](sync.md)): `AccountScope` (the rules: whose chat a session is, the account's key, what the lists leave out, what a refused key keeps (`keepOnRefusedKey`: everything, unless the relay says `account_deleted`); unit-tested), `AccountData` (applies them: every chat an owner row, `leave` puts the account's chats, memory, feed, goals, routines, face and preferences aside or deletes them, `enter` brings an account's back). The Library tab follows the same rule: it lists the workspaces of the sessions the chat list shows, so another account's files stay off a shared phone (`library/LibraryIndex.shows`, unit-tested) |
 | `hub/` | `Hub` (state, device identity, settings), `HubClient` (the socket with backoff; a refused key is retried once a minute and shown as such, a replaced connection waits 30 s, a hub the operator paused waits two minutes and is shown as such), `HubService` (the foreground service), `HubActions` (what other devices may ask this phone; `stop {call | conversation}` ends a task the asking device started here, bookkept in `HubTasks`, unit-tested), `HubErrors` (failures in words) |
 | `reach/` | `Computers` (the account's devices as the hub lists them, and the calls to them; no pairing and no tokens of its own since 0.1.24), the offload handler that sends work to a computer |
-| `models/` | Settings → Models behind the screens: `ModelSlots` (the four slots, what each is set to and where that is kept, the groups a picker shows, `followPick` for the chat default, `applyProvider` for the *Use it for* card), `SlotOrder` (the resolution order and the catalogue default, pure Kotlin, unit-tested), `PickerList` (the picker's eight-row groups, their order and the search filter, pure Kotlin, unit-tested) |
+| `models/` | Settings → Models behind the screens: `ModelSlots` (the four slots, what each is set to and where that is kept, the groups a picker shows, `followPick` for the chat default, `applyProvider` for the *Use it for* card), `SlotOrder` (the resolution order and the catalogue default, pure Kotlin, unit-tested), `PickerList` (the picker's eight-row groups, their order and the search filter, pure Kotlin, unit-tested), `LocalModels` (the free on-device catalogue, `.task` files from Hugging Face), `LocalModelManager` (downloads with resume, the resident model, the On-device instance) and `LocalModelProvider` (the MediaPipe LLM Inference driver) |
 | `ui/models/` | The Models page, the picker behind each row, the *Use it for* card (`minis://settings/models`) |
 | `chat/CloudRetry.kt` | *Use nanoMuse Cloud this time*: whether the card offers it and the one-turn provider `ChatViewModel.retryLast` uses |
 | `chat/RoutineWakes.kt`, `ui/chat/NmRoutineWakeRow.kt` | A scheduled task's turn is the routine's, not the person's: `ScheduledAgentRunner` arms a wake before the prompt goes out, `ChatViewModel` binds it to the persisted row, and the chat draws that row as one quiet line, *Routine · 〈label〉 · 08:00*, instead of a bubble in the person's voice; the model gets a one-turn `SessionAddenda` saying so, so it opens with the result rather than thanking anyone for asking. Up to 1.0.4 the prompt stood in the chat as if the person had typed it |
@@ -757,6 +771,8 @@ A running task now stays alive when the app is closed: the foreground service ke
 The agent can watch the phone screen live through MediaProjection instead of taking repeated screenshots. Ask it to watch the screen and grant the screen-capture permission once per capture; a persistent notification shows while capture runs, with a Stop action. It can also watch a video file frame by frame and listen to its audio with levels, silent gaps and a transcript, to plan edits. The browser opens up to 10 tabs.
 
 The agent can run subtasks in parallel with its own subagents (up to 19 at once) and collect their results. It can open God's Eye View, the live 3D globe with real planes, ships and satellites, in the agent browser; the official hosted globe is on a waitlist, so the site is a project page with a guide to run the live globe on a computer. It can upload a video to Facebook or Instagram through the website in the agent browser, with no Meta developer API: sign in to Facebook or Instagram in the app browser once, then the agent drives the web upload flow and the file picker returns the video automatically.
+
+The agent can also speak text with a free voice that runs on the phone, through the offline_tts tool. Kokoro-82M is studio-grade with 53 speakers in Hindi and English; Piper is fast and light, with Amy for English and Pratham for Hindi. The first use of an engine downloads its model once from HuggingFace (Kokoro about 354 MB, Piper about 63 MB per language); after that synthesis needs no internet and no credits. Each call returns a real WAV file, so a voiceover script is spoken line by line and the lines are mixed over the video. Kokoro is slow on a budget phone, roughly a minute of compute per minute of audio, while Piper is much faster and sounds plainer.
 
 ## Background screen {#hands-background-screen}
 

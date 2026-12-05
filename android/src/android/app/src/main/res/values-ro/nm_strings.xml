@@ -1479,4 +1479,27 @@
     <string name="nm_live_screen_title">Captură de ecran live</string>
     <string name="nm_live_screen_text">nanoMuse urmărește ecranul</string>
     <string name="nm_live_screen_stop">Oprește</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">Voce offline</string>
+    <string name="nm_offline_tts_downloading">Se descarcă modelul vocal</string>
+    <string name="nm_offline_tts_ready">Modelul vocal este gata</string>
+    <string name="nm_offline_tts_not_downloaded">Modelul vocal nu a fost descărcat încă</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">Modele pe dispozitiv</string>
+    <string name="nm_local_model_intro">Modele gratuite care rulează pe acest telefon, fără cheie și fără rețea. Descarcă unul, apoi alege-l ca model de chat.</string>
+    <string name="nm_local_model_download">Descarcă</string>
+    <string name="nm_local_model_downloading">Se descarcă, %1$d%%</string>
+    <string name="nm_local_model_paused">Întrerupt</string>
+    <string name="nm_local_model_downloaded">Descărcat</string>
+    <string name="nm_local_model_delete">Șterge</string>
+    <string name="nm_local_model_failed">Descărcarea a eșuat</string>
+    <string name="nm_local_model_needs_token">Necesită un token Hugging Face</string>
+    <string name="nm_local_model_not_downloaded">Nedescărcat</string>
+    <string name="nm_local_model_token_title">Token Hugging Face</string>
+    <string name="nm_local_model_token_sub">Doar modelele Gemma au nevoie de unul. Acceptă licența Gemma pe Hugging Face, apoi lipește aici un token de citire.</string>
+    <string name="nm_local_model_token_hint">Lipește un token de citire Hugging Face</string>
+    <string name="nm_local_model_in_memory">În memorie</string>
+    <string name="nm_local_model_unload">Eliberează</string>
 </resources>

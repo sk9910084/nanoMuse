@@ -1475,4 +1475,27 @@
     <string name="nm_live_screen_title">Canlı ekran yakalama</string>
     <string name="nm_live_screen_text">nanoMuse ekranı izliyor</string>
     <string name="nm_live_screen_stop">Durdur</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">Çevrimdışı ses</string>
+    <string name="nm_offline_tts_downloading">Ses modeli indiriliyor</string>
+    <string name="nm_offline_tts_ready">Ses modeli hazır</string>
+    <string name="nm_offline_tts_not_downloaded">Ses modeli henüz indirilmedi</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">Cihazdaki modeller</string>
+    <string name="nm_local_model_intro">Anahtar ve ağ gerektirmeden bu telefonda çalışan ücretsiz modeller. Birini indirin, sonra sohbet modeli olarak seçin.</string>
+    <string name="nm_local_model_download">İndir</string>
+    <string name="nm_local_model_downloading">İndiriliyor, %1$d%%</string>
+    <string name="nm_local_model_paused">Duraklatıldı</string>
+    <string name="nm_local_model_downloaded">İndirildi</string>
+    <string name="nm_local_model_delete">Sil</string>
+    <string name="nm_local_model_failed">İndirme başarısız oldu</string>
+    <string name="nm_local_model_needs_token">Hugging Face belirteci gerekiyor</string>
+    <string name="nm_local_model_not_downloaded">İndirilmedi</string>
+    <string name="nm_local_model_token_title">Hugging Face belirteci</string>
+    <string name="nm_local_model_token_sub">Yalnızca Gemma modelleri ister. Hugging Face üzerinde Gemma lisansını kabul edin, sonra buraya bir okuma belirteci yapıştırın.</string>
+    <string name="nm_local_model_token_hint">Hugging Face okuma belirteci yapıştırın</string>
+    <string name="nm_local_model_in_memory">Bellekte</string>
+    <string name="nm_local_model_unload">Bellekten kaldır</string>
 </resources>

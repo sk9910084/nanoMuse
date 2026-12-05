@@ -330,6 +330,14 @@ dependencies {
     // note in `ndk`; we ship arm64-v8a only.
     implementation("com.github.helloooideeeeea:RealTimeCutVADLibraryForAndroid:1.0.5@aar")
 
+    // nanoMuse: free offline voice (Sherpa-ONNX, the same JitPack repo as the
+    // VAD library above, so no new repository is needed). Kokoro-82M and
+    // Piper run on the phone with no credits and no internet after a
+    // one-time model download. The models are NOT bundled: they download to
+    // the app files dir on first use. 1.12.26 is the version VoxSherpa-TTS
+    // ships with; the tag is verified on the sherpa-onnx releases page.
+    implementation("com.github.k2-fsa:sherpa-onnx:1.12.26")
+
     // rclone, via its official gomobile binding, for backup destinations
     // (SMB / WebDAV / SFTP / S3 / FTP). Build it with
     // `deps/build_rclone_android.sh` — the .aar is a build artifact under
@@ -338,6 +346,17 @@ dependencies {
     implementation(group = "", name = "rclone", ext = "aar")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // nanoMuse: free on-device models (io.github.nanomuse.models.LocalModels).
+    // MediaPipe LLM Inference runs `.task` model bundles on the phone, GPU
+    // accelerated, with no key and no network. Pinned to 0.10.27, the
+    // version the official guide documents and the newest the guide was
+    // written against; the artifact lives on Google's Maven repository,
+    // which settings.gradle.kts already includes through google(), so no
+    // new repository is needed (it is NOT on Maven Central). The API is
+    // in maintenance-only mode and Google points new work at LiteRT-LM,
+    // whose models are `.litertlm` bundles instead, so moving there is a
+    // separate change (docs/android.md, "On-device models").
+    implementation("com.google.mediapipe:tasks-genai:0.10.27")
     // nanoMuse: GeckoView, the Firefox engine for the in-app sign-in
     // browser. A WebView is recognised by Google and refused (403
     // disallowed_useragent); GeckoView presents as Firefox, so Google

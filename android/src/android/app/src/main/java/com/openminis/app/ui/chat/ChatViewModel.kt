@@ -9559,6 +9559,8 @@ class ChatViewModel(
                 val title = args.optString("title")
                 ToolExecutionResult(io.github.nanomuse.upload.SocialUpload.run(platform, videoPath, caption, title), true)
             }
+            // nanoMuse: free offline voice.
+            io.github.nanomuse.voice.OfflineTtsTool.NAME -> io.github.nanomuse.voice.OfflineTtsTool.execute(argsJson, activeSessionId, context)
             else -> ToolExecutionResult("Unknown tool: $name", false)
         }
     }

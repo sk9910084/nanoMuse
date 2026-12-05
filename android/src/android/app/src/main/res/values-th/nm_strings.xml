@@ -1471,4 +1471,27 @@
     <string name="nm_live_screen_title">การจับภาพหน้าจอสด</string>
     <string name="nm_live_screen_text">nanoMuse กำลังดูหน้าจอ</string>
     <string name="nm_live_screen_stop">หยุด</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">เสียงออฟไลน์</string>
+    <string name="nm_offline_tts_downloading">กำลังดาวน์โหลดโมเดลเสียง</string>
+    <string name="nm_offline_tts_ready">โมเดลเสียงพร้อมแล้ว</string>
+    <string name="nm_offline_tts_not_downloaded">ยังไม่ได้ดาวน์โหลดโมเดลเสียง</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">โมเดลบนอุปกรณ์</string>
+    <string name="nm_local_model_intro">โมเดลฟรีที่ทำงานบนโทรศัพท์เครื่องนี้ ไม่ต้องใช้คีย์และไม่ต้องใช้เครือข่าย ดาวน์โหลดหนึ่งโมเดล แล้วเลือกเป็นโมเดลแชท</string>
+    <string name="nm_local_model_download">ดาวน์โหลด</string>
+    <string name="nm_local_model_downloading">กำลังดาวน์โหลด %1$d%%</string>
+    <string name="nm_local_model_paused">หยุดชั่วคราว</string>
+    <string name="nm_local_model_downloaded">ดาวน์โหลดแล้ว</string>
+    <string name="nm_local_model_delete">ลบ</string>
+    <string name="nm_local_model_failed">ดาวน์โหลดไม่สำเร็จ</string>
+    <string name="nm_local_model_needs_token">ต้องใช้โทเค็น Hugging Face</string>
+    <string name="nm_local_model_not_downloaded">ยังไม่ได้ดาวน์โหลด</string>
+    <string name="nm_local_model_token_title">โทเค็น Hugging Face</string>
+    <string name="nm_local_model_token_sub">เฉพาะโมเดล Gemma เท่านั้นที่ต้องใช้ ยอมรับใบอนุญาต Gemma บน Hugging Face แล้ววางโทเค็นอ่านที่นี่</string>
+    <string name="nm_local_model_token_hint">วางโทเค็นอ่านของ Hugging Face</string>
+    <string name="nm_local_model_in_memory">ในหน่วยความจำ</string>
+    <string name="nm_local_model_unload">นำออกจากหน่วยความจำ</string>
 </resources>

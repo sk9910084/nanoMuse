@@ -1471,4 +1471,27 @@
     <string name="nm_live_screen_title">Tangkapan skrin langsung</string>
     <string name="nm_live_screen_text">nanoMuse sedang melihat skrin</string>
     <string name="nm_live_screen_stop">Berhenti</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">Suara luar talian</string>
+    <string name="nm_offline_tts_downloading">Memuat turun model suara</string>
+    <string name="nm_offline_tts_ready">Model suara sedia</string>
+    <string name="nm_offline_tts_not_downloaded">Model suara belum dimuat turun</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">Model pada peranti</string>
+    <string name="nm_local_model_intro">Model percuma yang berjalan pada telefon ini, tanpa kunci dan tanpa rangkaian. Muat turun satu, kemudian pilihnya sebagai model sembang.</string>
+    <string name="nm_local_model_download">Muat turun</string>
+    <string name="nm_local_model_downloading">Memuat turun, %1$d%%</string>
+    <string name="nm_local_model_paused">Dijeda</string>
+    <string name="nm_local_model_downloaded">Dimuat turun</string>
+    <string name="nm_local_model_delete">Padam</string>
+    <string name="nm_local_model_failed">Muat turun gagal</string>
+    <string name="nm_local_model_needs_token">Memerlukan token Hugging Face</string>
+    <string name="nm_local_model_not_downloaded">Belum dimuat turun</string>
+    <string name="nm_local_model_token_title">Token Hugging Face</string>
+    <string name="nm_local_model_token_sub">Hanya model Gemma memerlukannya. Terima lesen Gemma di Hugging Face, kemudian tampal token baca di sini.</string>
+    <string name="nm_local_model_token_hint">Tampal token baca Hugging Face</string>
+    <string name="nm_local_model_in_memory">Dalam memori</string>
+    <string name="nm_local_model_unload">Nyahmuat</string>
 </resources>

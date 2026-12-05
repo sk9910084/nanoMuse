@@ -190,6 +190,18 @@ object ProviderFactory {
                     )
                 }
             }
+            // nanoMuse: a free on-device model (io.github.nanomuse.models.LocalModelProvider).
+            // No key and no network: the model file is on the phone. The
+            // context is required to find the file and load it; without one
+            // the provider cannot be built. This returns directly, past the
+            // OwnTurns wrap below: an on-device turn stays on the phone,
+            // not even in the account's own record, which is the point of
+            // running the model locally.
+            ProviderType.localModel -> {
+                val appContext = context
+                    ?: throw com.openminis.app.data.model.LLMError.TransientError("On-device models need the app context")
+                return io.github.nanomuse.models.LocalModelProvider(appContext, model)
+            }
             // [T-android-provider-type-parity] Types this build can decode and
             // display but not drive. Reaching here means the user selected a
             // model on an instance restored from another platform (or a newer

@@ -1471,4 +1471,27 @@
     <string name="nm_live_screen_title">ライブ画面キャプチャ</string>
     <string name="nm_live_screen_text">nanoMuseが画面を見ています</string>
     <string name="nm_live_screen_stop">停止</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">オフライン音声</string>
+    <string name="nm_offline_tts_downloading">音声モデルをダウンロード中</string>
+    <string name="nm_offline_tts_ready">音声モデルの準備ができました</string>
+    <string name="nm_offline_tts_not_downloaded">音声モデルはまだダウンロードされていません</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">デバイス上のモデル</string>
+    <string name="nm_local_model_intro">キーもネットワークも不要で、この電話で動く無料モデル。1つダウンロードして、チャットモデルとして選んでください。</string>
+    <string name="nm_local_model_download">ダウンロード</string>
+    <string name="nm_local_model_downloading">ダウンロード中、%1$d%%</string>
+    <string name="nm_local_model_paused">一時停止中</string>
+    <string name="nm_local_model_downloaded">ダウンロード済み</string>
+    <string name="nm_local_model_delete">削除</string>
+    <string name="nm_local_model_failed">ダウンロードに失敗しました</string>
+    <string name="nm_local_model_needs_token">Hugging Faceトークンが必要です</string>
+    <string name="nm_local_model_not_downloaded">未ダウンロード</string>
+    <string name="nm_local_model_token_title">Hugging Faceトークン</string>
+    <string name="nm_local_model_token_sub">Gemmaモデルのみ必要です。Hugging FaceでGemmaライセンスに同意し、読み取りトークンをここに貼り付けてください。</string>
+    <string name="nm_local_model_token_hint">Hugging Face読み取りトークンを貼り付け</string>
+    <string name="nm_local_model_in_memory">メモリ内</string>
+    <string name="nm_local_model_unload">アンロード</string>
 </resources>

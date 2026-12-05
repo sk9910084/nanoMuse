@@ -16,6 +16,14 @@ enum class ProviderType(val displayName: String) {
     // name-based (ProviderCredential.valueOf), so appending is migration-safe.
     kimiCode("Kimi Code"),
 
+    // nanoMuse: free on-device models (io.github.nanomuse.models.LocalModels).
+    // Appended, like kimiCode above: the wire form is the name, so a config
+    // written by an older build still decodes. The instance needs no key;
+    // LocalModelManager stores an empty one so the picker and the chat loop
+    // accept it. iOS has no matching case, so an exported package carrying
+    // it decodes there as `unsupported`, as an unknown type should.
+    localModel("On-device"),
+
     // [T-android-provider-type-parity] The cases below exist on iOS but were
     // missing here. They are declared so a cross-platform restore or sync can
     // DECODE them: without a case, kotlinx.serialization throws on the unknown
@@ -65,7 +73,9 @@ enum class ProviderType(val displayName: String) {
         get() = when (this) {
             // openAIResponses included: it routes through the OpenAI provider
             // with the Responses endpoint forced on.
-            anthropic, gemini, openAI, openRouter, xAI, kimiCode, openAIResponses -> true
+            // nanoMuse: localModel included: it routes to the on-device
+            // engine (io.github.nanomuse.models.LocalModelProvider).
+            anthropic, gemini, openAI, openRouter, xAI, kimiCode, openAIResponses, localModel -> true
             antigravity, unsupported -> false
         }
 
@@ -79,7 +89,10 @@ enum class ProviderType(val displayName: String) {
             kimiCode -> LLMModel.allKimi
             // No built-in catalog for the decode-only types; models restored
             // alongside the instance still appear as custom entries.
-            openAIResponses, antigravity, unsupported -> emptyList()
+            // nanoMuse: localModel likewise: its models are the downloaded
+            // on-device entries (io.github.nanomuse.models.LocalModelManager),
+            // not a shipped list.
+            openAIResponses, antigravity, unsupported, localModel -> emptyList()
         }
 
     companion object {

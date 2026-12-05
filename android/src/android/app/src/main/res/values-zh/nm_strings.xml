@@ -1448,4 +1448,27 @@
     <string name="nm_live_screen_title">实时屏幕捕获</string>
     <string name="nm_live_screen_text">nanoMuse 正在查看屏幕</string>
     <string name="nm_live_screen_stop">停止</string>
+
+    <!-- Offline voice (io.github.nanomuse.voice.OfflineTtsTool) -->
+    <string name="nm_offline_tts_title">离线语音</string>
+    <string name="nm_offline_tts_downloading">正在下载语音模型</string>
+    <string name="nm_offline_tts_ready">语音模型已就绪</string>
+    <string name="nm_offline_tts_not_downloaded">语音模型尚未下载</string>
+
+    <!-- On-device models (io.github.nanomuse.models.LocalModels) -->
+    <string name="nm_local_model_title">设备上的模型</string>
+    <string name="nm_local_model_intro">无需密钥、无需联网即可在这部手机上运行的免费模型。下载一个，然后将其选为聊天模型。</string>
+    <string name="nm_local_model_download">下载</string>
+    <string name="nm_local_model_downloading">下载中，%1$d%%</string>
+    <string name="nm_local_model_paused">已暂停</string>
+    <string name="nm_local_model_downloaded">已下载</string>
+    <string name="nm_local_model_delete">删除</string>
+    <string name="nm_local_model_failed">下载失败</string>
+    <string name="nm_local_model_needs_token">需要 Hugging Face 令牌</string>
+    <string name="nm_local_model_not_downloaded">未下载</string>
+    <string name="nm_local_model_token_title">Hugging Face 令牌</string>
+    <string name="nm_local_model_token_sub">只有 Gemma 模型需要。先在 Hugging Face 上接受 Gemma 许可，再把读取令牌粘贴到这里。</string>
+    <string name="nm_local_model_token_hint">粘贴 Hugging Face 读取令牌</string>
+    <string name="nm_local_model_in_memory">已载入内存</string>
+    <string name="nm_local_model_unload">从内存卸载</string>
 </resources>

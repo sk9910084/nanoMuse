@@ -1117,7 +1117,7 @@ class SkillRepository(private val context: Context) {
             Log.i(TAG, "Installed bundled skill: $bundledId (v$bundledVersion)")
         }
 
-        // nanoMuse: install the bundled godseye and social-upload skills the same way.
+        // nanoMuse: install the bundled godseye, social-upload and offline-tts skills the same way.
         installOneBundledSkill(
             "godseye",
             io.github.nanomuse.skills.BundledSkills.GODSEYE_VERSION,
@@ -1127,6 +1127,11 @@ class SkillRepository(private val context: Context) {
             "social-upload",
             io.github.nanomuse.skills.BundledSkills.SOCIAL_UPLOAD_VERSION,
             io.github.nanomuse.skills.BundledSkills.socialUpload(context),
+        )
+        installOneBundledSkill(
+            "offline-tts",
+            io.github.nanomuse.skills.BundledSkills.OFFLINE_TTS_VERSION,
+            io.github.nanomuse.skills.BundledSkills.offlineTts(context),
         )
     }
 

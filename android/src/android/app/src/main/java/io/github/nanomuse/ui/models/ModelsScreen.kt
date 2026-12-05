@@ -1,6 +1,8 @@
 package io.github.nanomuse.ui.models
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -10,9 +12,11 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +41,8 @@ import com.openminis.app.ui.settings.SettingsSection
 import com.openminis.app.ui.settings.SettingsSwitchRow
 import io.github.nanomuse.cloud.Capabilities
 import io.github.nanomuse.cloud.NanoMuseCloud
+import io.github.nanomuse.models.LocalModelManager
+import io.github.nanomuse.models.LocalModels
 import io.github.nanomuse.models.ModelSlots
 import io.github.nanomuse.models.ModelSlots.Slot
 import io.github.nanomuse.ui.home.MuseTones
@@ -169,6 +175,8 @@ fun ModelsScreen(
                 }
             }
         }
+        // nanoMuse: free on-device models, no key and no network.
+        LocalModelsSection()
         SettingsSection(footer = stringResource(R.string.nm_models_media_more_sub)) {
             SettingsRow(
                 title = stringResource(R.string.nm_media_add_provider),
@@ -194,5 +202,103 @@ fun RecommendedMark() {
         fontWeight = FontWeight.Medium,
         color = MuseTones.action,
         modifier = Modifier.padding(end = 8.dp),
+    )
+}
+
+/**
+ * nanoMuse: free on-device models (io.github.nanomuse.models.LocalModels).
+ * One row per catalog model with its download state; a tap downloads it,
+ * pauses a running download, or resumes a paused one, and a downloaded
+ * model is deleted from its row. A finished download adds the model to
+ * the chat picker's On-device group, so picking it needs no new picker.
+ * The Hugging Face token is only for the gated Gemma repos.
+ */
+@Composable
+private fun LocalModelsSection() {
+    val context = LocalContext.current
+    val states by LocalModelManager.states.collectAsState()
+    val activeDownload by LocalModelManager.activeDownload.collectAsState()
+    val resident by LocalModelManager.resident.collectAsState()
+    var token by remember { mutableStateOf(LocalModelManager.hfToken(context) ?: "") }
+
+    LaunchedEffect(Unit) {
+        LocalModelManager.scan(context)
+        LocalModelManager.ensureInstance(context)
+    }
+
+    SettingsSection(footer = stringResource(R.string.nm_local_model_intro)) {
+        LocalModels.CATALOG.forEach { model ->
+            val state = states[model.id] ?: LocalModelManager.State.NotDownloaded
+            val stateText = when (state) {
+                is LocalModelManager.State.NotDownloaded ->
+                    if (model.gated) stringResource(R.string.nm_local_model_needs_token)
+                    else stringResource(R.string.nm_local_model_not_downloaded)
+                is LocalModelManager.State.Downloading ->
+                    if (state.paused) stringResource(R.string.nm_local_model_paused)
+                    else stringResource(
+                        R.string.nm_local_model_downloading,
+                        if (state.totalBytes > 0) (state.downloadedBytes * 100 / state.totalBytes).toInt() else 0,
+                    )
+                is LocalModelManager.State.Downloaded -> stringResource(R.string.nm_local_model_downloaded)
+                is LocalModelManager.State.Failed ->
+                    if (state.needsToken) stringResource(R.string.nm_local_model_needs_token)
+                    else stringResource(R.string.nm_local_model_failed)
+            }
+            val busy = activeDownload != null && activeDownload != model.id
+            SettingsRow(
+                title = model.displayName,
+                subtitle = model.sizeLabel + " · " + stateText,
+                onClick = when (state) {
+                    is LocalModelManager.State.Downloaded -> null
+                    else -> if (busy) null else ({
+                        when (state) {
+                            is LocalModelManager.State.Downloading ->
+                                if (state.paused) LocalModelManager.download(context, model)
+                                else LocalModelManager.pause(model.id)
+                            else -> LocalModelManager.download(context, model)
+                        }
+                    })
+                },
+                trailing = if (state is LocalModelManager.State.Downloaded) ({
+                    Text(
+                        text = stringResource(R.string.nm_local_model_delete),
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.clickable { LocalModelManager.delete(context, model) },
+                    )
+                }) else null,
+                minHeight = 72.dp,
+            )
+        }
+        val residentModel = resident?.let { LocalModels.byId(it) }
+        if (residentModel != null) {
+            SettingsRow(
+                title = stringResource(R.string.nm_local_model_in_memory),
+                subtitle = residentModel.displayName + " · " + residentModel.ramLabel,
+                onClick = { LocalModelManager.eject() },
+                showDivider = false,
+                minHeight = 72.dp,
+            )
+        }
+    }
+    Text(
+        text = stringResource(R.string.nm_local_model_token_title),
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
+    )
+    OutlinedTextField(
+        value = token,
+        onValueChange = { token = it; LocalModelManager.setHfToken(context, it) },
+        placeholder = { Text(stringResource(R.string.nm_local_model_token_hint)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp),
+    )
+    Text(
+        text = stringResource(R.string.nm_local_model_token_sub),
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
     )
 }

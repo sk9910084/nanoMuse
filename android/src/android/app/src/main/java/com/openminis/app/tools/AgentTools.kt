@@ -51,6 +51,8 @@ object AgentTools {
         // nanoMuse: God's Eye globe and browser-based social video upload.
         add(io.github.nanomuse.godseye.Godseye.definition())
         add(io.github.nanomuse.upload.SocialUpload.definition())
+        // nanoMuse: free offline voice (Kokoro and Piper, no credits, no internet after download).
+        add(io.github.nanomuse.voice.OfflineTtsTool.definition())
     }
 
     // Aligned with iOS AIChatViewModel.swift:4982-4993
