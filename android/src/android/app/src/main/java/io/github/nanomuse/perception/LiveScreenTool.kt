@@ -3,7 +3,7 @@ package io.github.nanomuse.perception
 import android.content.Context
 import com.openminis.app.data.model.AgentToolDefinition
 import com.openminis.app.data.model.AgentToolParam
-import com.openminis.app.data.model.ToolExecutionResult
+import com.openminis.app.tools.ToolExecutionResult
 import org.json.JSONObject
 
 /**

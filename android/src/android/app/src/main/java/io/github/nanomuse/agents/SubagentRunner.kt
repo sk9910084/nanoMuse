@@ -31,7 +31,10 @@ import java.util.UUID
  */
 object SubagentRunner {
 
-    data class SpawnedAgent(
+    // nanoMuse: internal, not public. Its job field is a
+    // Deferred<HeadlessChatRunner.PromptResult> and HeadlessChatRunner is
+    // internal, so a public SpawnedAgent would expose an internal type.
+    internal data class SpawnedAgent(
         val agentId: String,
         val sessionId: String,
         val goal: String,

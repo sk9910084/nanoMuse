@@ -93,7 +93,9 @@ object SessionConcurrencyManager {
         // Queue and suspend
         _suspendedSessions.value = _suspendedSessions.value + sessionId
         try {
-            suspendCancellableCoroutine { cont ->
+            // nanoMuse: pin the type to Unit. Without it the compiler infers
+            // CancellableContinuation<Nothing>, which does not match Waiter.
+            suspendCancellableCoroutine<Unit> { cont ->
                 synchronized(this@SessionConcurrencyManager) {
                     waitQueue.add(Waiter(sessionId, cont))
                 }

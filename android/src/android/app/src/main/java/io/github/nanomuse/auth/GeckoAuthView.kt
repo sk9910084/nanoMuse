@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.openminis.app.ui.browser.BrowserExternalSchemeHandler
+import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
@@ -158,10 +159,14 @@ fun GeckoAuthView(
                     controller.setCanGoForward(canGoForward)
                 }
 
+                // nanoMuse: GeckoView 145 declares onLoadRequest as
+                // GeckoResult<AllowOrDeny>?, not GeckoResult<Boolean>?
+                // (the 161 API the first draft used). allow() and deny()
+                // already return GeckoResult<AllowOrDeny>.
                 override fun onLoadRequest(
                     session: GeckoSession,
                     request: GeckoSession.NavigationDelegate.LoadRequest,
-                ): GeckoResult<Boolean>? {
+                ): GeckoResult<AllowOrDeny>? {
                     val uri = request.uri
                     // The loopback redirect is the finish line. Let the
                     // session load it so the waiting callback server
