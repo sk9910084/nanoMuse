@@ -1469,4 +1469,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google no iniciará sesión aquí</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google rechazó esta página de inicio de sesión dentro de la app. Puedes terminarla en Chrome; la app seguirá detectando el inicio de sesión cuando Chrome vuelva.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Abrir en Chrome</string>
-    <string name="nm_inapp_oauth_stay_here">Quedarse aquí</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Quedarse aquí</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Pantalla en vivo</string>
+    <string name="nm_live_screen_title">Captura de pantalla en vivo</string>
+    <string name="nm_live_screen_text">nanoMuse está mirando la pantalla</string>
+    <string name="nm_live_screen_stop">Detener</string>
+</resources>

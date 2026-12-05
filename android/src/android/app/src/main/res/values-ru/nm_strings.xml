@@ -1477,4 +1477,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google не войдёт здесь</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google отклонил эту страницу входа внутри приложения. Вы можете завершить вход в Chrome; приложение всё равно обнаружит вход, когда вы вернётесь из Chrome.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Открыть в Chrome</string>
-    <string name="nm_inapp_oauth_stay_here">Остаться здесь</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Остаться здесь</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Живой экран</string>
+    <string name="nm_live_screen_title">Захват живого экрана</string>
+    <string name="nm_live_screen_text">nanoMuse смотрит на экран</string>
+    <string name="nm_live_screen_stop">Стоп</string>
+</resources>

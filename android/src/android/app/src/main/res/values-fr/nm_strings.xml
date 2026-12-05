@@ -1470,4 +1470,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google ne se connectera pas ici</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google a refusé cette page de connexion dans l\'app. Vous pouvez la terminer dans Chrome ; l\'app détectera quand même la connexion quand Chrome reviendra.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Ouvrir dans Chrome</string>
-    <string name="nm_inapp_oauth_stay_here">Rester ici</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Rester ici</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Écran en direct</string>
+    <string name="nm_live_screen_title">Capture d'écran en direct</string>
+    <string name="nm_live_screen_text">nanoMuse regarde l'écran</string>
+    <string name="nm_live_screen_stop">Arrêter</string>
+</resources>

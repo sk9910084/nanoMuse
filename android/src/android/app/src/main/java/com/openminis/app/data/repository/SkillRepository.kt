@@ -1116,6 +1116,52 @@ class SkillRepository(private val context: Context) {
             )
             Log.i(TAG, "Installed bundled skill: $bundledId (v$bundledVersion)")
         }
+
+        // nanoMuse: install the bundled godseye and social-upload skills the same way.
+        installOneBundledSkill(
+            "godseye",
+            io.github.nanomuse.skills.BundledSkills.GODSEYE_VERSION,
+            io.github.nanomuse.skills.BundledSkills.godseye(context),
+        )
+        installOneBundledSkill(
+            "social-upload",
+            io.github.nanomuse.skills.BundledSkills.SOCIAL_UPLOAD_VERSION,
+            io.github.nanomuse.skills.BundledSkills.socialUpload(context),
+        )
+    }
+
+    // nanoMuse: install or upgrade one bundled skill from its packaged markdown,
+    // mirroring the skill-creator path above (same-name user skill is preserved).
+    private fun installOneBundledSkill(id: String, version: String, markdown: String) {
+        val existing = _skills.value.find { it.id == id }
+        if (existing != null && existing.version >= version) return
+        if (existing != null && !existing.isReadOnly) return
+        val parsed = parseSkillMd(markdown) ?: return
+        if (existing != null) {
+            if (!existing.isReadOnly || existing.version >= version) return
+            val updated = existing.copy(
+                description = parsed.description,
+                version = version,
+                body = parsed.body,
+                updatedAt = System.currentTimeMillis(),
+            )
+            db.execSQL(
+                "UPDATE skills SET description=?, version=?, updated_at=? WHERE id=?",
+                arrayOf<Any>(updated.description, version, updated.updatedAt, id),
+            )
+            writeSkillMd(updated)
+            _skills.value = _skills.value.map { if (it.id == id) updated else it }
+            Log.i(TAG, "Upgraded bundled skill: $id → v$version")
+        } else {
+            add(
+                name = parsed.name,
+                description = parsed.description,
+                body = parsed.body,
+                source = ImportSource.BUNDLED,
+                version = version,
+            )
+            Log.i(TAG, "Installed bundled skill: $id (v$version)")
+        }
     }
 
     // -- Reload --

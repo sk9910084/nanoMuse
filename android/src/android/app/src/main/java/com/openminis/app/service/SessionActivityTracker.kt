@@ -46,6 +46,17 @@ object SessionActivityTracker {
     private val _presentSessions = MutableStateFlow<Set<String>>(emptySet())
     val presentSessions: StateFlow<Set<String>> = _presentSessions.asStateFlow()
 
+    /**
+     * nanoMuse: sessions whose task must keep the process alive after the user leaves the app.
+     * A session enters when its turn starts ([setActive]) and leaves when the user comes back
+     * to the app while it is idle ([setAppForegrounded]) or explicitly stops it
+     * ([cancelAllActiveStreams]). While non-empty the foreground service stays up even with
+     * no stream in flight and no chat on screen, so swiping the app away or letting a turn
+     * finish in the background does not drop the process for the system to reclaim.
+     */
+    private val _backgroundKeepAlive = MutableStateFlow<Set<String>>(emptySet())
+    val backgroundKeepAlive: StateFlow<Set<String>> = _backgroundKeepAlive.asStateFlow()
+
     private val _currentToolStatus = MutableStateFlow("Idle")
     val currentToolStatus: StateFlow<String> = _currentToolStatus.asStateFlow()
 
@@ -196,13 +207,36 @@ object SessionActivityTracker {
     private var appContext: Context? = null
 
     /**
+     * nanoMuse: whether any Activity is currently started. Wired from MinisApp's
+     * ActivityLifecycleCallbacks. Decides whether a finished turn releases its background
+     * keep-alive ([setInactive]) and whether returning to the app releases idle keep-alives
+     * ([setAppForegrounded]). Defaults to true so a stale setInactive can never pin the
+     * service by accident.
+     */
+    private val _isAppForeground = MutableStateFlow(true)
+
+    /**
      * The service should run iff at least one session is streaming OR
      * the user is currently present in at least one chat. Both inputs
      * are independently mutated, so we always recompute from the live
      * state flows rather than tracking a derived flag.
      */
     private fun shouldRunService(): Boolean =
-        _activeSessions.value.isNotEmpty() || _presentSessions.value.isNotEmpty() || feedPreparationStop != null // nanoMuse
+        _activeSessions.value.isNotEmpty() || _presentSessions.value.isNotEmpty() || feedPreparationStop != null || _backgroundKeepAlive.value.isNotEmpty() // nanoMuse
+
+    /**
+     * nanoMuse: whether anything outstanding needs the foreground service (streaming, present,
+     * feed preparation, or background keep-alive). Used by AgentForegroundService.onTaskRemoved
+     * so swiping the app away does not stop the service while a session is still outstanding.
+     */
+    fun isServiceNeeded(): Boolean = shouldRunService()
+
+    /**
+     * nanoMuse: notification session count, including a background keep-alive session whose
+     * turn already finished. Used by AgentForegroundService.onTaskRemoved so the re-issued
+     * notification does not read "0 sessions" while a background session is outstanding.
+     */
+    fun notificationSessionCount(): Int = sessionCountForNotification()
 
     /**
      * T50: per-session stream-cancel callbacks. Each ChatViewModel
@@ -323,6 +357,8 @@ object SessionActivityTracker {
         // session joining an in-flight run must not restart the clock.
         val wasRunIdle = _activeSessions.value.isEmpty()
         _activeSessions.value = _activeSessions.value + sessionId
+        // nanoMuse: a running task is worth keeping alive if the user leaves the app mid-turn.
+        _backgroundKeepAlive.value = _backgroundKeepAlive.value + sessionId
         if (onStop != null) {
             synchronized(streamCancellers) { streamCancellers[sessionId] = onStop }
         }
@@ -360,6 +396,12 @@ object SessionActivityTracker {
     fun setInactive(sessionId: String) {
         val wasActive = sessionId in _activeSessions.value
         _activeSessions.value = _activeSessions.value - sessionId
+        // nanoMuse: a turn that ends while the user is away keeps its keep-alive so the service
+        // stays up for the completion notice and follow-up work. In the foreground the user is
+        // looking at the result, so the pin is released.
+        if (_isAppForeground.value) {
+            _backgroundKeepAlive.value = _backgroundKeepAlive.value - sessionId
+        }
         synchronized(streamCancellers) { streamCancellers.remove(sessionId) }
         val wasError = synchronized(pendingErrorFlag) { pendingErrorFlag.remove(sessionId) }
         // nanoMuse: duplicate, failed, cancelled, and visible completions do not create unread badges.
@@ -476,6 +518,26 @@ object SessionActivityTracker {
     }
 
     /**
+     * nanoMuse: the app moved between foreground and background (wired from MinisApp's
+     * ActivityLifecycleCallbacks). On return, a completed background task no longer needs
+     * pinning: release keep-alive for sessions that are not still running. A still-running
+     * session keeps its pin (and presence covers the service while the user is in the chat).
+     * Stops the service when nothing is outstanding anymore; the chat re-starts it on
+     * setPresent if the user returns straight into a session.
+     */
+    fun setAppForegrounded(foreground: Boolean) {
+        _isAppForeground.value = foreground
+        if (!foreground) return
+        val active = _activeSessions.value
+        _backgroundKeepAlive.value = _backgroundKeepAlive.value intersect active
+        if (!shouldRunService()) {
+            stopService()
+        } else {
+            updateService()
+        }
+    }
+
+    /**
      * Invoke every registered stream-cancel callback. Called by
      * [AgentForegroundService] when the user taps the notification's
      * Stop action. Each VM's cancelStream() is responsible for ending
@@ -487,6 +549,9 @@ object SessionActivityTracker {
      * so iterating the live map would ConcurrentModificationException.
      */
     fun cancelAllActiveStreams() {
+        // nanoMuse: the notification Stop action ends the background session too, so the service
+        // actually stops instead of lingering on a keep-alive with nothing running.
+        _backgroundKeepAlive.value = emptySet()
         val snapshot = synchronized(streamCancellers) { streamCancellers.values.toList() } + listOfNotNull(feedPreparationStop) // nanoMuse
         Log.d(TAG, "cancelAllActiveStreams: dispatching to ${snapshot.size} session(s)")
         for (cancel in snapshot) {
@@ -604,7 +669,7 @@ object SessionActivityTracker {
      */
     private fun sessionCountForNotification(): Int =
         if (_activeSessions.value.isNotEmpty()) _activeSessions.value.size
-        else maxOf(_presentSessions.value.size, if (feedPreparationStop != null) 1 else 0) // nanoMuse
+        else maxOf(_presentSessions.value.size, _backgroundKeepAlive.value.size, if (feedPreparationStop != null) 1 else 0) // nanoMuse
 
     /**
      * Tool status fallback: when nothing is streaming, expose "In session"

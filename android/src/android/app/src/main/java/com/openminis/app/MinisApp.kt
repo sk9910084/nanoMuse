@@ -690,6 +690,9 @@ class MinisApp : Application(), ImageLoaderFactory {
                 val wasBackgrounded = foregroundActivityCount == 0
                 foregroundActivityCount++
                 if (wasBackgrounded) _isAppForegroundFlow.value = true
+                // nanoMuse: returning to the app releases the background keep-alive for sessions
+                // whose task already finished (see SessionActivityTracker.setAppForegrounded).
+                if (wasBackgrounded) SessionActivityTracker.setAppForegrounded(true)
                 // T298: as soon as the app transitions background → foreground,
                 // clear any task-completed notifications still in the tray.
                 // The user is back in front of the app — there's no point
@@ -741,6 +744,9 @@ class MinisApp : Application(), ImageLoaderFactory {
                 foregroundActivityCount = (foregroundActivityCount - 1).coerceAtLeast(0)
                 if (foregroundActivityCount == 0) {
                     _isAppForegroundFlow.value = false
+                    // nanoMuse: leaving the app marks the tracker backgrounded so a turn that ends
+                    // now keeps its keep-alive instead of stopping the service.
+                    SessionActivityTracker.setAppForegrounded(false)
                     // [T-android-config-confirm-timeout] The user switched away
                     // while a config-confirm dialog may still be showing — nudge
                     // them so they can come back before the 120s timeout.

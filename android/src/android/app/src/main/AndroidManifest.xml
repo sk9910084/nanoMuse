@@ -20,6 +20,8 @@
          policy, not an OS runtime check, and Minis ships as a sideload.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- nanoMuse: live screen capture via MediaProjection (io.github.nanomuse.perception.LiveScreenService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- nanoMuse: the hub connection (this phone reachable from the user's other devices) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
     <!-- nanoMuse: the screen-lock confirmation on the approval card's "always" for a payment
@@ -507,6 +509,12 @@
             android:name=".service.AgentForegroundService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- nanoMuse: live screen capture via MediaProjection -->
+        <service
+            android:name="io.github.nanomuse.perception.LiveScreenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
 
         <!-- Alarm broadcast receiver (also handles BOOT_COMPLETED for re-scheduling) -->
         <receiver

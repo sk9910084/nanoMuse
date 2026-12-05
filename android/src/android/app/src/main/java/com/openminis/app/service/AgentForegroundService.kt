@@ -62,6 +62,10 @@ class AgentForegroundService : Service() {
         private const val OVERLAY_NUDGE_CHANNEL_ID = "overlay_permission_nudge"
         private const val OVERLAY_NUDGE_NOTIFICATION_ID = 9002
 
+        // nanoMuse: one-time battery-exemption nudge (see maybePostBatteryExemptionNudge).
+        private const val BATTERY_NUDGE_CHANNEL_ID = "battery_exemption_nudge"
+        private const val BATTERY_NUDGE_NOTIFICATION_ID = 9003
+
         private const val EXTRA_SESSION_COUNT = "session_count"
         private const val EXTRA_TOOL_STATUS = "tool_status"
         // nanoMuse: track the newest accepted launch until the service meets its foreground deadline.
@@ -130,6 +134,9 @@ class AgentForegroundService : Service() {
      */
     private var overlayController: ToolOverlayController? = null
     private val overlayScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    // nanoMuse: scope for the wake-lock observer (see startWakeLockObserver).
+    private val wakeLockScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var lingerJob: Job? = null
 
     // [T-android-overlay-completion-pending] X9: linger a completed-state
@@ -163,7 +170,10 @@ class AgentForegroundService : Service() {
         }
         createNotificationChannel()
         startTimeMs = SystemClock.elapsedRealtime()
-        acquireWakeLock()
+        // nanoMuse: the wake lock follows active work now, not the service lifetime
+        // (see startWakeLockObserver), so a background keep-alive that outlives a
+        // finished task does not hold the CPU awake for no work.
+        startWakeLockObserver()
         startOverlayObserver()
         Log.d(TAG, "Service created")
     }
@@ -223,6 +233,17 @@ class AgentForegroundService : Service() {
             starts.stop { stopSelfResult(startId) }
             return START_NOT_STICKY
         }
+        // nanoMuse: START_STICKY revival after the process died. The tracker's in-memory state
+        // (active sessions, keep-alive) died with the old process, so there is nothing left to
+        // keep alive; lingering would show a stale "working" notification for a task that no
+        // longer exists. A fresh start (a new turn, the scheduled runner) arrives as a new
+        // intent and is unaffected.
+        if (intent == null && !SessionActivityTracker.isServiceNeeded()) {
+            Log.d(TAG, "revival with nothing outstanding, stopping self")
+            starts.stop { stopSelfResult(startId) }
+            return START_NOT_STICKY
+        }
+
         if (intent?.action == ACTION_STOP) {
             // T50: the notification's Stop action — also cancel every
             // running agent loop. Without this, stopSelf() alone leaves
@@ -251,6 +272,11 @@ class AgentForegroundService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
 
+        // nanoMuse: a task just started; if the battery exemption is missing, tell the user now
+        // (once per service lifetime) so the work survives leaving the app. A foreground service
+        // alone is not enough on stock Android 13+ and OEM ROMs kill background work without it.
+        maybePostBatteryExemptionNudge()
+
         // nanoMuse: leaving the last chat while starting defers its stop until promotion completes.
         starts.promoted(ticket) { stopSelfResult(startId) }
         return START_STICKY
@@ -275,30 +301,32 @@ class AgentForegroundService : Service() {
         // here decides whether a swipe-away leaves a service behind that the
         // system will later revive with START_STICKY.
         val activeAtRemoval = SessionActivityTracker.activeSessions.value
+        val keepAliveAtRemoval = SessionActivityTracker.backgroundKeepAlive.value
         println(
             "[T-STALL-DIAG] FGS onTaskRemoved pid=${android.os.Process.myPid()} " +
                 "activeSessions=${activeAtRemoval.size}[${activeAtRemoval.joinToString(",")}] " +
-                "decision=${if (activeAtRemoval.isEmpty()) "stopSelf" else "KEEP-ALIVE"} " +
+                "keepAlive=${keepAliveAtRemoval.size}[${keepAliveAtRemoval.joinToString(",")}] " +
+                "decision=${if (SessionActivityTracker.isServiceNeeded()) "KEEP-ALIVE" else "stopSelf"} " +
                 "slots=${SessionConcurrencyManager.diagSnapshot()}",
         )
-        // T166: swiping from recents kills the Activity but the FG
-        // service should survive iff a stream is still running. Pure
-        // presence (user was reading a chat, then swiped away) is no
-        // longer a reason to keep alive — they explicitly dismissed
-        // the app, so clear presence here and re-evaluate.
+        // nanoMuse: swiping from recents kills the Activity but the FG service should survive
+        // while anything is outstanding, not just while a stream is in flight at this exact
+        // instant. A turn that just finished, or one about to start, is still the user's live
+        // task; stopping here is what made "exit the app, agent stops" real. Presence is
+        // cleared (they dismissed the app) but the background keep-alive holds the service.
         SessionActivityTracker.clearPresence()
-        if (SessionActivityTracker.activeSessions.value.isEmpty()) {
-            Log.d(TAG, "onTaskRemoved with no active sessions, stopping self")
+        if (!SessionActivityTracker.isServiceNeeded()) {
+            Log.d(TAG, "onTaskRemoved with nothing outstanding, stopping self")
             starts.stop { stopSelf() } // nanoMuse: task removal can race with a queued cold start.
             return
         }
-        Log.d(TAG, "onTaskRemoved with ${SessionActivityTracker.activeSessions.value.size} active session(s) — keeping service alive")
+        Log.d(TAG, "onTaskRemoved with outstanding session(s), keeping service alive")
         // Re-issue the foreground notification with current state so the
         // OS sees us as a "live" foreground service after the task tear-
         // down. Without this, OEM ROMs sometimes downgrade us to a plain
         // background service and reclaim within ~60 s.
         val notification = buildNotification(
-            SessionActivityTracker.activeSessions.value.size,
+            SessionActivityTracker.notificationSessionCount(),
             SessionActivityTracker.currentToolStatus.value,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -324,6 +352,8 @@ class AgentForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        // nanoMuse: stop the wake-lock observer first so it cannot re-acquire after release.
+        wakeLockScope.cancel()
         releaseWakeLock()
         try {
             overlayController?.hide()
@@ -609,6 +639,25 @@ class AgentForegroundService : Service() {
         }
     }
 
+    /**
+     * nanoMuse: hold the partial wake lock only while a session is streaming or a tool is
+     * running. The background keep-alive can outlive a finished task until the user returns
+     * or taps Stop; holding the CPU awake for that whole window would drain the battery for
+     * no work. The service itself (and its notification) stays up without the lock.
+     */
+    private fun startWakeLockObserver() {
+        wakeLockScope.launch {
+            combine(
+                SessionActivityTracker.activeSessions,
+                SessionActivityTracker.isToolRunning,
+            ) { active, toolRunning -> active.isNotEmpty() || toolRunning }
+                .distinctUntilChanged()
+                .collect { needsLock ->
+                    if (needsLock) acquireWakeLock() else releaseWakeLock()
+                }
+        }
+    }
+
     private fun acquireWakeLock() {
         if (wakeLock != null) return
         try {
@@ -665,9 +714,20 @@ class AgentForegroundService : Service() {
                 description = getString(R.string.bg_overlay_nudge_channel_description)
                 setShowBadge(true)
             }
+            // nanoMuse: channel for the battery-exemption nudge. IMPORTANCE_DEFAULT gets a
+            // heads-up surface so the user sees it before leaving the app mid-task.
+            val batteryChannel = NotificationChannel(
+                BATTERY_NUDGE_CHANNEL_ID,
+                getString(R.string.battery_opt_section_title),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = getString(R.string.bg_section_subtitle)
+                setShowBadge(true)
+            }
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
             manager.createNotificationChannel(nudgeChannel)
+            manager.createNotificationChannel(batteryChannel)
         }
     }
 
@@ -714,6 +774,52 @@ class AgentForegroundService : Service() {
             Log.d(TAG, "overlay permission nudge posted (SAW not granted but toggle is ON)")
         } catch (e: Throwable) {
             Log.w(TAG, "overlay permission nudge failed: ${e.message}", e)
+        }
+    }
+
+    /**
+     * nanoMuse: one-time battery-exemption nudge per service lifetime. Fires on the first task
+     * start when the exemption is missing. Reuses the Settings screen's own strings
+     * (battery_opt_row_title / battery_opt_request_subtitle) so no new locale work is needed.
+     * The tap opens the system exemption dialog directly; the manifest already declares
+     * REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, which is what makes the direct dialog legal.
+     */
+    private var batteryNudgePosted: Boolean = false
+
+    private fun maybePostBatteryExemptionNudge() {
+        if (batteryNudgePosted) return
+        if (SessionActivityTracker.activeSessions.value.isEmpty()) return
+        if (com.openminis.app.power.PowerOptimizationManager.isIgnoringBatteryOptimizations(this)) return
+        batteryNudgePosted = true
+        try {
+            val intent = Intent(
+                android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                android.net.Uri.parse("package:$packageName"),
+            ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            val pi = PendingIntent.getActivity(
+                this,
+                3,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val notif = NotificationCompat.Builder(this, BATTERY_NUDGE_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle(getString(R.string.battery_opt_row_title))
+                .setContentText(getString(R.string.battery_opt_request_subtitle))
+                .setStyle(
+                    NotificationCompat.BigTextStyle()
+                        .bigText(getString(R.string.battery_opt_request_subtitle)),
+                )
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+                .build()
+            getSystemService(NotificationManager::class.java)
+                ?.notify(BATTERY_NUDGE_NOTIFICATION_ID, notif)
+            Log.d(TAG, "battery exemption nudge posted (task running, exemption missing)")
+        } catch (e: Throwable) {
+            Log.w(TAG, "battery exemption nudge failed: ${e.message}", e)
         }
     }
 
@@ -834,6 +940,7 @@ class AgentForegroundService : Service() {
                 smallIcon = smallIconRes(toolName, isCompleted),
                 isToolRunning = isToolRunning,
                 isCompleted = isCompleted,
+                keepAlive = SessionActivityTracker.backgroundKeepAlive.value.isNotEmpty(), // nanoMuse
                 contentIntent = pendingIntent,
                 stopIntent = stopPendingIntent,
             )
@@ -854,7 +961,10 @@ class AgentForegroundService : Service() {
 
         // [T-android-live-update-completed] Same rule as the promoted branch:
         // no Stop once there is nothing left to stop.
-        if (!isCompleted) {
+        // nanoMuse: keep Stop when the service is lingering on a background keep-alive after
+        // completion, so the user can end the background session from the notification instead
+        // of reopening the app. Tapping it clears the keep-alive (cancelAllActiveStreams).
+        if (!isCompleted || SessionActivityTracker.backgroundKeepAlive.value.isNotEmpty()) {
             builder.addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
                 getString(R.string.bg_service_stop_action),
@@ -891,6 +1001,7 @@ class AgentForegroundService : Service() {
         smallIcon: Int,
         isToolRunning: Boolean,
         isCompleted: Boolean,
+        keepAlive: Boolean, // nanoMuse: service lingering on a background keep-alive after completion
         contentIntent: PendingIntent,
         stopIntent: PendingIntent,
     ): Notification {
@@ -940,7 +1051,9 @@ class AgentForegroundService : Service() {
         // has finished — there is nothing left to stop, and offering it invites
         // a tap that does nothing visible. Reported from a device screenshot
         // showing "任务已完成 ✓" above a live Stop button.
-        if (!isCompleted) {
+        // nanoMuse: except when the service lingers on a background keep-alive, then Stop
+        // ends that background session (see the compat branch).
+        if (!isCompleted || keepAlive) {
             builder.addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),

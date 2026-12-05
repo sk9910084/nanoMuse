@@ -1469,4 +1469,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google meldet sich hier nicht an</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google hat diese Anmeldeseite in der App abgelehnt. Du kannst sie stattdessen in Chrome fertigstellen; die App erkennt die Anmeldung trotzdem, wenn Chrome zurückkommt.</string>
     <string name="nm_inapp_oauth_open_in_chrome">In Chrome öffnen</string>
-    <string name="nm_inapp_oauth_stay_here">Hier bleiben</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Hier bleiben</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Live-Bildschirm</string>
+    <string name="nm_live_screen_title">Live-Bildschirmaufnahme</string>
+    <string name="nm_live_screen_text">nanoMuse sieht sich den Bildschirm an</string>
+    <string name="nm_live_screen_stop">Stopp</string>
+</resources>

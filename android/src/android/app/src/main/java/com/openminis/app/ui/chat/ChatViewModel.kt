@@ -9536,6 +9536,29 @@ class ChatViewModel(
             "browser_use" -> executeBrowserUseTool(argsJson)
             "memory_write" -> executeMemoryWriteTool(argsJson)
             "memory_get" -> executeMemoryGetTool(argsJson)
+            // nanoMuse: spawn a subagent session for a parallel subtask.
+            io.github.nanomuse.agents.SpawnAgentTool.NAME -> io.github.nanomuse.agents.SpawnAgentTool.execute(argsJson, context, chatRepository)
+            io.github.nanomuse.agents.CollectAgentTool.NAME -> io.github.nanomuse.agents.CollectAgentTool.execute(argsJson, context, chatRepository)
+            // nanoMuse: watch video frames and listen to audio for editing.
+            io.github.nanomuse.media.VideoFrameTool.NAME -> io.github.nanomuse.media.VideoFrameTool.execute(argsJson, activeSessionId, context)
+            io.github.nanomuse.media.AudioAnalyzeTool.NAME -> io.github.nanomuse.media.AudioAnalyzeTool.execute(argsJson, activeSessionId, context)
+            // nanoMuse: watch the phone screen live (MediaProjection).
+            io.github.nanomuse.perception.LiveScreenTool.NAME -> io.github.nanomuse.perception.LiveScreenTool.execute(argsJson, activeSessionId, context)
+            // nanoMuse: God's Eye globe and browser-based social upload return a plan the agent executes with browser_use.
+            io.github.nanomuse.godseye.Godseye.NAME -> {
+                val args = try { JSONObject(argsJson) } catch (_: Exception) { JSONObject() }
+                val action = args.optString("action", "open")
+                val place = args.optString("place").takeIf { it.isNotEmpty() }
+                ToolExecutionResult(io.github.nanomuse.godseye.Godseye.run(action, place), true)
+            }
+            io.github.nanomuse.upload.SocialUpload.NAME -> {
+                val args = try { JSONObject(argsJson) } catch (_: Exception) { JSONObject() }
+                val platform = args.optString("platform", "facebook")
+                val videoPath = args.optString("video_path")
+                val caption = args.optString("caption")
+                val title = args.optString("title")
+                ToolExecutionResult(io.github.nanomuse.upload.SocialUpload.run(platform, videoPath, caption, title), true)
+            }
             else -> ToolExecutionResult("Unknown tool: $name", false)
         }
     }

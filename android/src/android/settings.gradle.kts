@@ -11,6 +11,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // nanoMuse: GeckoView (the Firefox engine for the in-app sign-in
+        // browser) ships via Mozilla's Maven repository only.
+        maven { url = uri("https://maven.mozilla.org/maven2/") }
         // [T-android-vad] RealTimeCutVADLibraryForAndroid ships via JitPack
         // only. Same author and same underlying stack (Silero + ONNX Runtime +
         // WebRTC APM) as the RealTimeCutVADLibrary SPM package iOS already

@@ -54,6 +54,13 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Android
 
+- Sign-in now opens in a GeckoView browser instead of a WebView, so Google sign-in works without the 403 refusal the WebView used to hit.
+- Fixed the agent stopping when the app is closed: a running task now stays alive in the background until it finishes or is stopped from the notification, and the app asks for the battery permission that lets it keep running.
+- Added live screen capture: the agent can now watch the phone screen continuously through MediaProjection instead of taking repeated screenshots, with a persistent notification and a Stop action while capture runs.
+- Added video_frames and audio_analyze agent tools: the agent can now watch a video frame by frame and listen to its audio with levels, silent gaps and a transcript, to plan edits.
+- Added God's Eye View globe and browser-based Facebook and Instagram video upload without the Meta developer API.
+- Raised the browser tab limit from 3 to 10 tabs.
+- Added spawn_agent and collect_agent tools so the agent can run up to 19 subagents in parallel, and raised the concurrent session limit from 5 to 20.
 - Added the Google sign-in fallback to the agent browser too, so a sign-in page Google refuses inside the app (403) shows a banner with a one-tap "Open in Chrome" fallback instead of leaving you on Google's error page. The provider sign-in browser already had it.
 - Fixed the soft keyboard not opening on a handed-over browser tab, so tapping a text field (login, verification code, payment, CAPTCHA) now brings the keyboard up. The tab's WebView is created with a context wrapper that points at the activity while the browser sheet shows it.
 - Moved provider and MCP sign-in into the app's own sign-in browser, so a login or "Sign in with Google" tap no longer leaves nanoMuse for the phone's browser. When Google refuses the in-app page, the browser offers a one-tap "Open in Chrome" fallback.

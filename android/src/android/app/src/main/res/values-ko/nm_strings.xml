@@ -1465,4 +1465,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google은 여기서 로그인하지 않습니다</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google이 앱 안의 이 로그인 페이지를 거부했습니다. 대신 Chrome에서 완료할 수 있습니다. Chrome으로 돌아와도 앱은 로그인을 감지합니다.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Chrome에서 열기</string>
-    <string name="nm_inapp_oauth_stay_here">여기에 머무르기</string></resources>
+    <string name="nm_inapp_oauth_stay_here">여기에 머무르기</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">실시간 화면</string>
+    <string name="nm_live_screen_title">실시간 화면 캡처</string>
+    <string name="nm_live_screen_text">nanoMuse가 화면을 보고 있습니다</string>
+    <string name="nm_live_screen_stop">중지</string>
+</resources>

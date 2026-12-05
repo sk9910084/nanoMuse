@@ -327,6 +327,12 @@ dependencies {
     implementation(group = "", name = "rclone", ext = "aar")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // nanoMuse: GeckoView, the Firefox engine for the in-app sign-in
+    // browser. A WebView is recognised by Google and refused (403
+    // disallowed_useragent); GeckoView presents as Firefox, so Google
+    // sign-in works inside the app. 161.0.20261130185826 is the current
+    // stable. The arm64-v8a abiFilter keeps only the arm64 native libs.
+    implementation("org.mozilla.geckoview:geckoview:161.0.20261130185826")
     // nanoMuse: interpret the packaged public-source rules without a WebView or Java access.
     implementation("org.mozilla:rhino:1.7.15.1")
     implementation("com.squareup.okhttp3:okhttp-sse:4.12.0")

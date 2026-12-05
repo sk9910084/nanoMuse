@@ -40,6 +40,17 @@ object AgentTools {
             add(memoryWriteDefinition())
             add(memoryGetDefinition())
         }
+        // nanoMuse: the agent can spawn subagents for parallel subtasks.
+        add(io.github.nanomuse.agents.SpawnAgentTool.definition())
+        add(io.github.nanomuse.agents.CollectAgentTool.definition())
+        // nanoMuse: the agent can watch video frames and listen to audio for editing.
+        add(io.github.nanomuse.media.VideoFrameTool.definition())
+        add(io.github.nanomuse.media.AudioAnalyzeTool.definition())
+        // nanoMuse: the agent can watch the phone screen live (MediaProjection).
+        add(io.github.nanomuse.perception.LiveScreenTool.definition())
+        // nanoMuse: God's Eye globe and browser-based social video upload.
+        add(io.github.nanomuse.godseye.Godseye.definition())
+        add(io.github.nanomuse.upload.SocialUpload.definition())
     }
 
     // Aligned with iOS AIChatViewModel.swift:4982-4993
@@ -60,9 +71,10 @@ object AgentTools {
     )
 
     // Aligned with iOS AIChatViewModel.swift browser_use definition
+    // nanoMuse: tab limit raised from 3 to 10; the model must know it can open 10.
     private fun browserUseDefinition(): AgentToolDefinition = AgentToolDefinition(
         name = "browser_use",
-        description = "Control a web browser with up to 3 tabs. " +
+        description = "Control a web browser with up to 10 tabs. " +
             "Do NOT use this tool for minis:// action URLs (open_terminal, views, settings) — those are app deep links, use Markdown links in chat instead. " +
             "The browser supports both web URLs and minis:// resource URLs. Use minis:// URLs to preview session files (e.g. navigate to minis://workspace/index.html). " +
             "Sub-resources (JS, CSS, images, fonts) referenced via minis:// absolute paths or relative paths within HTML pages resolve correctly. " +

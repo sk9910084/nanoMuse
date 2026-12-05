@@ -173,7 +173,9 @@ fun BrowserSheet(
             ) {
                 IconButton(
                     onClick = { scope.launch { tabPool.newTabFromUI() } },
-                    enabled = tabs.size < 3 && !isAgentBusy,
+                    // nanoMuse: was hardcoded 3; use the pool limit so the button
+                    // stays enabled until the real tab limit is reached.
+                    enabled = tabs.size < BrowserTabPool.MAX_TABS && !isAgentBusy,
                     modifier = Modifier.size(36.dp),
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.browser_new_tab), modifier = Modifier.size(20.dp))
@@ -204,7 +206,8 @@ fun BrowserSheet(
                     }
                     item {
                         Text(
-                            "${tabs.size}/3",
+                            // nanoMuse: was hardcoded "/3"; show the real pool limit.
+                            "${tabs.size}/${BrowserTabPool.MAX_TABS}",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium,
                             fontFamily = FontFamily.Monospace,

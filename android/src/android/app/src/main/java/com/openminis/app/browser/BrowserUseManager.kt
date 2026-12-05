@@ -3,6 +3,7 @@ package com.openminis.app.browser
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
@@ -16,6 +17,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.ValueCallback
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -652,6 +654,24 @@ class BrowserUseManager(
                 )
                 result?.cancel()
                 return true
+            }
+
+            // nanoMuse: automatic file pick for a social_upload the agent started.
+            // When the agent calls social_upload with a video path, SocialUpload
+            // arms the pending file; the upload button's picker then returns it
+            // without the person picking by hand. No pending file (or a missing
+            // file) falls through to the system picker (return false).
+            override fun onShowFileChooser(
+                view: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>,
+                fileChooserParams: WebChromeClient.FileChooserParams,
+            ): Boolean {
+                val pending = io.github.nanomuse.upload.SocialUpload.takePendingVideoFile()
+                if (pending != null && pending.exists()) {
+                    filePathCallback.onReceiveValue(arrayOf(Uri.fromFile(pending)))
+                    return true
+                }
+                return false
             }
         }
     }

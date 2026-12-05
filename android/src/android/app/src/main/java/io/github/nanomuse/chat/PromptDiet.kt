@@ -20,7 +20,8 @@ import com.openminis.app.data.model.AgentToolDefinition
 object PromptDiet {
     /** The hosted turns were sampled on 2026-10-25: 26.7k characters of system prompt, 14.2k of tools. */
     private const val BROWSER_USE =
-        "Control a web browser with up to 3 tabs. Actions: navigate (web URLs, and minis:// resource URLs " +
+        // nanoMuse: tab limit raised from 3 to 10, matching BrowserTabPool.MAX_TABS.
+        "Control a web browser with up to 10 tabs. Actions: navigate (web URLs, and minis:// resource URLs " +
             "such as minis://workspace/index.html to preview session files; their sub-resources resolve), " +
             "screenshot (returns an image; use it to see the page), click and type (by selector or " +
             "coordinates), get_text and get_readable to extract content, scroll, scroll_and_collect for " +

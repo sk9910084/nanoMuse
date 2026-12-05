@@ -1465,4 +1465,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google จะไม่เข้าสู่ระบบที่นี่</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google ปฏิเสธหน้าลงชื่อเข้าใช้นี้ภายในแอป คุณสามารถทำต่อใน Chrome ได้ แอปจะยังตรวจจับการเข้าสู่ระบบเมื่อ Chrome กลับมา</string>
     <string name="nm_inapp_oauth_open_in_chrome">เปิดใน Chrome</string>
-    <string name="nm_inapp_oauth_stay_here">อยู่ที่นี่</string></resources>
+    <string name="nm_inapp_oauth_stay_here">อยู่ที่นี่</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">หน้าจอสด</string>
+    <string name="nm_live_screen_title">การจับภาพหน้าจอสด</string>
+    <string name="nm_live_screen_text">nanoMuse กำลังดูหน้าจอ</string>
+    <string name="nm_live_screen_stop">หยุด</string>
+</resources>

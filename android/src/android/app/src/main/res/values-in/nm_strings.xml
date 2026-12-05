@@ -1465,4 +1465,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google tidak akan masuk di sini</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google menolak halaman masuk ini di dalam aplikasi. Kamu bisa menyelesaikannya di Chrome; aplikasi tetap mendeteksi proses masuk saat Chrome kembali.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Buka di Chrome</string>
-    <string name="nm_inapp_oauth_stay_here">Tetap di sini</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Tetap di sini</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Layar langsung</string>
+    <string name="nm_live_screen_title">Tangkapan layar langsung</string>
+    <string name="nm_live_screen_text">nanoMuse sedang melihat layar</string>
+    <string name="nm_live_screen_stop">Berhenti</string>
+</resources>

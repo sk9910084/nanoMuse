@@ -6,9 +6,19 @@ import com.openminis.app.data.repository.SkillRepository
 /** App-managed instructions remain readable and can still be disabled. */
 object BundledSkills {
     const val CREATOR_VERSION = "2.1.0"
+    // nanoMuse: content revisions for the bundled godseye and social-upload skills.
+    const val GODSEYE_VERSION = "1.0.0"
+    const val SOCIAL_UPLOAD_VERSION = "1.0.0"
 
     fun creator(context: Context): String =
         context.assets.open("nanomuse/skill-creator.md").bufferedReader().use { it.readText() }
+
+    // nanoMuse: packaged skill markdown for the God's Eye globe and social upload.
+    fun godseye(context: Context): String =
+        context.assets.open("nanomuse/godseye.md").bufferedReader().use { it.readText() }
+
+    fun socialUpload(context: Context): String =
+        context.assets.open("nanomuse/social-upload.md").bufferedReader().use { it.readText() }
 
     fun canEdit(source: String): Boolean = source != "bundled"
 

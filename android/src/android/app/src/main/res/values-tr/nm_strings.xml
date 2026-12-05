@@ -1469,4 +1469,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google burada oturum açmayacak</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google, uygulama içindeki bu oturum açma sayfasını reddetti. Bunu Chrome\'da tamamlayabilirsin; Chrome\'a döndüğünde uygulama oturum açmayı yine de algılar.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Chrome\'da aç</string>
-    <string name="nm_inapp_oauth_stay_here">Burada kal</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Burada kal</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Canlı ekran</string>
+    <string name="nm_live_screen_title">Canlı ekran yakalama</string>
+    <string name="nm_live_screen_text">nanoMuse ekranı izliyor</string>
+    <string name="nm_live_screen_stop">Durdur</string>
+</resources>

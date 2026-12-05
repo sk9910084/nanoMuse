@@ -208,6 +208,29 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // nanoMuse: live screen capture consent launcher. The agent (live_screen
+        // tool) sets LiveScreenCapture.startRequested; this collects it and
+        // launches the system consent intent, then forwards the result so the
+        // capture service can start. Registered before the safe-mode
+        // early-return below, like the crash-save launcher.
+        val liveScreenLauncher = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            io.github.nanomuse.perception.LiveScreenCapture.onPermissionResult(
+                this, result.resultCode, result.data,
+            )
+        }
+        lifecycleScope.launch {
+            io.github.nanomuse.perception.LiveScreenCapture.startRequested.collect { requested ->
+                if (requested) {
+                    io.github.nanomuse.perception.LiveScreenCapture.clearStartRequest()
+                    liveScreenLauncher.launch(
+                        io.github.nanomuse.perception.LiveScreenCapture.createScreenCaptureIntent(this@MainActivity),
+                    )
+                }
+            }
+        }
+
         // Safe-mode short-circuit: if CrashFrequencyDetector tripped in
         // MinisApp.onCreate (≥THRESHOLD recent crash files), the
         // Application skipped all heavy init — no DB, no repos, no

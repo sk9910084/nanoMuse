@@ -1449,4 +1449,10 @@
     <string name="nm_inapp_oauth_google_blocked_body">Google refused this sign-in page inside the app. You can finish it in Chrome instead; the app still catches the sign-in when Chrome comes back.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Open in Chrome</string>
     <string name="nm_inapp_oauth_stay_here">Stay here</string>
+
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Live screen</string>
+    <string name="nm_live_screen_title">Live screen capture</string>
+    <string name="nm_live_screen_text">nanoMuse is watching the screen</string>
+    <string name="nm_live_screen_stop">Stop</string>
 </resources>

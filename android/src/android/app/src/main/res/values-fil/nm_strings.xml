@@ -1469,4 +1469,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Hindi magsa-sign in ang Google dito</string>
     <string name="nm_inapp_oauth_google_blocked_body">Tinanggihan ng Google ang pahinang ito ng pag-sign in sa loob ng app. Maaari mo itong tapusin sa Chrome; makikita pa rin ng app ang pag-sign in kapag bumalik ang Chrome.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Buksan sa Chrome</string>
-    <string name="nm_inapp_oauth_stay_here">Manatili dito</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Manatili dito</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Live na screen</string>
+    <string name="nm_live_screen_title">Live na pagkuha ng screen</string>
+    <string name="nm_live_screen_text">Tinitingnan ng nanoMuse ang screen</string>
+    <string name="nm_live_screen_stop">Itigil</string>
+</resources>

@@ -1473,4 +1473,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google nu se va conecta aici</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google a refuzat această pagină de conectare din aplicație. O poți termina în Chrome; aplicația detectează totuși conectarea când revii din Chrome.</string>
     <string name="nm_inapp_oauth_open_in_chrome">Deschide în Chrome</string>
-    <string name="nm_inapp_oauth_stay_here">Rămâi aici</string></resources>
+    <string name="nm_inapp_oauth_stay_here">Rămâi aici</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">Ecran live</string>
+    <string name="nm_live_screen_title">Captură de ecran live</string>
+    <string name="nm_live_screen_text">nanoMuse urmărește ecranul</string>
+    <string name="nm_live_screen_stop">Oprește</string>
+</resources>

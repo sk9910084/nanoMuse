@@ -91,6 +91,9 @@ object PowerOptimizationManager {
         OPPO("OPPO / OnePlus / Realme"),
         VIVO("Vivo / iQOO"),
         SAMSUNG("Samsung"),
+        // nanoMuse: Transsion phones (Tecno, Infinix, itel) run HiOS/XOS, which
+        // freezes background apps aggressively; they need the same guidance.
+        TECNO("Tecno / Infinix / itel"),
         OTHER("Other"),
         ;
 
@@ -104,6 +107,9 @@ object PowerOptimizationManager {
                     m.contains("oppo") || m.contains("oneplus") || m.contains("realme") -> OPPO
                     m.contains("vivo") || m.contains("iqoo") -> VIVO
                     m.contains("samsung") -> SAMSUNG
+                    // nanoMuse: Transsion (Tecno, Infinix, itel) detection.
+                    m.contains("tecno") || m.contains("infinix") || m.contains("itel") || m.contains("transsion") ||
+                        b.contains("tecno") || b.contains("infinix") || b.contains("itel") -> TECNO
                     else -> OTHER
                 }
             }
@@ -156,6 +162,13 @@ object PowerOptimizationManager {
                 // OneUI 5+
                 ComponentName("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"),
                 ComponentName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+            )
+            // nanoMuse: Transsion (Tecno, Infinix, itel) HiOS/XOS. Best-effort:
+            // Phone Master is Transsion's system-manager app (power and app
+            // management live there). A miss just falls through to the stock
+            // app-details page, so a wrong component costs nothing.
+            Vendor.TECNO -> listOf(
+                ComponentName("com.transsion.phonemaster", "com.transsion.phonemaster.MainActivity"),
             )
             Vendor.OTHER -> emptyList()
         }

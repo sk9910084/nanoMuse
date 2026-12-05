@@ -748,6 +748,16 @@ Token exchange and refresh request JSON responses. An OAuth error is treated as 
 
 For `incorrect_client_credentials` or `invalid_client`, check the OAuth app client ID and, if the provider requires one, its client secret. For `redirect_uri_mismatch`, compare the provider registration with the callback address shown in the app. For `bad_verification_code` or `invalid_grant`, start sign-in again. A client secret is not required for every connector. GitHub documents its [JSON response negotiation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) and [token error codes](https://docs.github.com/en/apps/oauth-apps/maintaining-oauth-apps/troubleshooting-oauth-app-access-token-request-errors).
 
+## Sign-in browser, background work, live screen and subagents
+
+Provider and MCP sign-in opens in the app's own sign-in browser, which now runs on GeckoView (the Firefox engine) instead of a WebView, so Google sign-in works without the 403 refusal the WebView used to hit. If a sign-in page still fails to load, the browser offers a one-tap "Open in Chrome" fallback.
+
+A running task now stays alive when the app is closed: the foreground service keeps the agent loop running in the background until the task finishes or is stopped from the notification. The first time a background task starts, the app asks for the battery-optimisation exemption that lets it keep running. Tecno, Infinix and itel phones (Transsion, HiOS) get the same autostart guidance as the other vendors.
+
+The agent can watch the phone screen live through MediaProjection instead of taking repeated screenshots. Ask it to watch the screen and grant the screen-capture permission once per capture; a persistent notification shows while capture runs, with a Stop action. It can also watch a video file frame by frame and listen to its audio with levels, silent gaps and a transcript, to plan edits. The browser opens up to 10 tabs.
+
+The agent can run subtasks in parallel with its own subagents (up to 19 at once) and collect their results. It can open God's Eye View, the live 3D globe with real planes, ships and satellites, in the agent browser; the official hosted globe is on a waitlist, so the site is a project page with a guide to run the live globe on a computer. It can upload a video to Facebook or Instagram through the website in the agent browser, with no Meta developer API: sign in to Facebook or Instagram in the app browser once, then the agent drives the web upload flow and the file picker returns the video automatically.
+
 ## Background screen {#hands-background-screen}
 
 In **Settings → Hands**, turn on **Let the agent use the screen** and select **Background screen**. This optional mode runs one compatible app on a separate Android display while you use another app on the phone. It requires Android 14 or later, support for apps on secondary displays, the accessibility service, permission to display the floating controls and a vision model. Keep the phone awake and unlocked. Before opening the app, nanoMuse checks that Android gave the display its own input focus, kept ordinary keyboard input on the main screen and disabled the background keyboard. If the phone cannot provide these settings, the run ends.

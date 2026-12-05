@@ -1442,4 +1442,10 @@
     <string name="nm_inapp_oauth_google_blocked_title">Google 无法在此处登录</string>
     <string name="nm_inapp_oauth_google_blocked_body">Google 拒绝了应用内的这个登录页面。你可以在 Chrome 中完成登录，返回 Chrome 后应用仍会识别这次登录。</string>
     <string name="nm_inapp_oauth_open_in_chrome">在 Chrome 中打开</string>
-    <string name="nm_inapp_oauth_stay_here">留在这里</string></resources>
+    <string name="nm_inapp_oauth_stay_here">留在这里</string>
+    <!-- Live screen capture (io.github.nanomuse.perception.LiveScreenService) -->
+    <string name="nm_live_screen_channel">实时屏幕</string>
+    <string name="nm_live_screen_title">实时屏幕捕获</string>
+    <string name="nm_live_screen_text">nanoMuse 正在查看屏幕</string>
+    <string name="nm_live_screen_stop">停止</string>
+</resources>

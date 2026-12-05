@@ -26,14 +26,18 @@ import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Manages up to 3 browser tabs for the agent, mirroring iOS BrowserTabPool.
+ * Manages up to 10 browser tabs for the agent.
+ * nanoMuse: raised from 3, which mirrored iOS BrowserTabPool; 10 WebViews are
+ * memory-safe on an 8GB phone.
  * All tabs share the same cookie store by default on Android.
  */
 class BrowserTabPool(private val context: Context) {
 
     companion object {
         private const val TAG = "BrowserTabPool"
-        private const val MAX_TABS = 3
+        // nanoMuse: raised from 3 to 10 at the user's request; public so the
+        // browser sheet can show the real limit instead of hardcoding 3.
+        const val MAX_TABS = 10
         private const val IDLE_CHECK_INTERVAL_MS = 60_000L  // 60 seconds
         /** Default idle timeout — matches iOS BrowserTabPool.idleTimeout (15 minutes). */
         const val DEFAULT_IDLE_TIMEOUT_MINUTES = 15
