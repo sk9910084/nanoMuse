@@ -106,7 +106,9 @@ object VoiceProviderFactory {
             ProviderType.kimiCode -> null
             // [T-android-provider-type-parity] No voice support for types this
             // build cannot drive.
-            ProviderType.antigravity, ProviderType.unsupported -> null
+            // nanoMuse: localModel has no cloud voice provider either; its
+            // voice is the offline_tts tool (Sherpa-ONNX), not a VoiceProvider.
+            ProviderType.antigravity, ProviderType.unsupported, ProviderType.localModel -> null
         }
     }
 

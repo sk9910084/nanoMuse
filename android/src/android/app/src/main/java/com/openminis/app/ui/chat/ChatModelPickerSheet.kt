@@ -1337,6 +1337,9 @@ private fun providerDotColor(providerType: ProviderType?): Color = when (provide
     // OpenAI under the hood — same green dot. Undrivable types share
     // the neutral gray used for "no provider".
     ProviderType.openAIResponses -> Color(0xFF4CAF50)
+    // nanoMuse: on-device models get their own teal dot, distinct from
+    // every cloud provider above.
+    ProviderType.localModel -> Color(0xFF00897B) // teal
     ProviderType.antigravity,
     ProviderType.unsupported -> Color(0xFF8E8E93)
     null -> Color(0xFF8E8E93)                    // gray

@@ -22,6 +22,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -171,7 +172,7 @@ object LocalModelManager {
         }
     }
 
-    private fun runDownload(context: Context, model: LocalModels.LocalModel) {
+    private suspend fun runDownload(context: Context, model: LocalModels.LocalModel) {
         val part = partFor(context, model)
         var downloaded = if (part.exists()) part.length() else 0L
         val request = Request.Builder().url(model.downloadUrl).apply {

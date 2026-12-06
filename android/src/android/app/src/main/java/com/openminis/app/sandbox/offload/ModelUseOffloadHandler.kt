@@ -1343,7 +1343,8 @@ class ModelUseOffloadHandler(
             ProviderType.anthropic, ProviderType.xAI, ProviderType.kimiCode,
             // [T-android-provider-type-parity] No image-param hint for types
             // this build cannot drive.
-            ProviderType.antigravity, ProviderType.unsupported, null -> ""
+            // nanoMuse: localModel is text-only, so no image hint either.
+            ProviderType.antigravity, ProviderType.unsupported, ProviderType.localModel, null -> ""
         }
     }
 

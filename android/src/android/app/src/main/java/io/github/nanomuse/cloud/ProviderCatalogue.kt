@@ -205,7 +205,8 @@ object ProviderCatalogue {
             ProviderType.openRouter -> OPENROUTER
             ProviderType.xAI -> XAI
             ProviderType.kimiCode -> MOONSHOT
-            ProviderType.antigravity, ProviderType.unsupported -> return null
+            // nanoMuse: no catalogue vendor covers on-device models.
+            ProviderType.antigravity, ProviderType.unsupported, ProviderType.localModel -> return null
         }
         return list.firstOrNull { it.id == id }
     }

@@ -87,7 +87,8 @@ internal object ProviderDebugMethods {
         // [T-android-provider-type-parity] Responses API shares the OpenAI
         // host; undrivable types have no canonical base to report.
         ProviderType.openAIResponses -> "https://api.openai.com"
-        ProviderType.antigravity, ProviderType.unsupported -> ""
+        // nanoMuse: localModel has no remote base either; it runs on-device.
+        ProviderType.antigravity, ProviderType.unsupported, ProviderType.localModel -> ""
     }
 
     fun instancesList(context: Context, params: JSONObject): JSONObject {

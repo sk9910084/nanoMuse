@@ -87,12 +87,14 @@ object OfflineTtsEngine {
         }
     }
 
-    private fun baseModelConfig(provider: String): OfflineTtsModelConfig {
-        val modelConfig = OfflineTtsModelConfig()
-        modelConfig.setNumThreads(threadCount())
-        modelConfig.setProvider(provider)
-        modelConfig.setDebug(false)
-        return modelConfig
+    private fun baseModelConfig(provider: String, kokoro: OfflineTtsKokoroModelConfig?, vits: OfflineTtsVitsModelConfig?): OfflineTtsModelConfig {
+        return OfflineTtsModelConfig(
+            kokoro = kokoro,
+            vits = vits,
+            numThreads = threadCount(),
+            provider = provider,
+            debug = false,
+        )
     }
 
     /**
@@ -109,29 +111,30 @@ object OfflineTtsEngine {
         val model = File(dir, "model.onnx")
         val tokens = File(dir, "tokens.txt")
         val voices = File(dir, "voices.bin")
-        if (!model.exists() || model.length() == 0) return "Error: Kokoro model file is missing."
-        if (!tokens.exists() || tokens.length() == 0) return "Error: Kokoro tokens file is missing."
-        if (!voices.exists() || voices.length() == 0) return "Error: Kokoro voices file is missing."
+        if (!model.exists() || model.length() == 0L) return "Error: Kokoro model file is missing."
+        if (!tokens.exists() || tokens.length() == 0L) return "Error: Kokoro tokens file is missing."
+        if (!voices.exists() || voices.length() == 0L) return "Error: Kokoro voices file is missing."
         val espeak = OfflineTtsModels.ensureEspeakData(context)
             ?: return "Error: espeak-ng data could not be prepared."
         val lang = if (language == "hi") "hi" else "en-us"
         for (provider in arrayOf("xnnpack", "cpu")) {
             try {
-                val kokoro = OfflineTtsKokoroModelConfig()
-                kokoro.setModel(model.absolutePath)
-                kokoro.setTokens(tokens.absolutePath)
-                kokoro.setVoices(voices.absolutePath)
-                kokoro.setDataDir(espeak.absolutePath)
-                kokoro.setLang(lang)
-                val modelConfig = baseModelConfig(provider)
-                modelConfig.setKokoro(kokoro)
-                val config = OfflineTtsConfig()
-                config.setModel(modelConfig)
-                config.setMaxNumSentences(1)
-                config.setSilenceScale(0.2f)
+                val kokoro = OfflineTtsKokoroModelConfig(
+                    model = model.absolutePath,
+                    tokens = tokens.absolutePath,
+                    voices = voices.absolutePath,
+                    dataDir = espeak.absolutePath,
+                    lang = lang,
+                )
+                val modelConfig = baseModelConfig(provider, kokoro, null)
+                val config = OfflineTtsConfig(
+                    model = modelConfig,
+                    maxNumSentences = 1,
+                    silenceScale = 0.2f,
+                )
                 val candidate = OfflineTts(null, config)
                 val test = candidate.generate("...", speakerId, 1.0f)
-                if (test != null && test.getSamples() != null && test.getSamples().isNotEmpty()) {
+                if (test != null && test.samples.isNotEmpty()) {
                     destroyLocked()
                     tts = candidate
                     activeKind = "kokoro"
@@ -158,28 +161,29 @@ object OfflineTtsEngine {
         val model = files.firstOrNull()
             ?: return "Error: Piper model file is missing."
         val configFile = File(dir, model.name + ".json")
-        if (!configFile.exists() || configFile.length() == 0) {
+        if (!configFile.exists() || configFile.length() == 0L) {
             return "Error: Piper model config file is missing."
         }
         val espeak = OfflineTtsModels.ensureEspeakData(context)
             ?: return "Error: espeak-ng data could not be prepared."
         for (provider in arrayOf("xnnpack", "cpu")) {
             try {
-                val vits = OfflineTtsVitsModelConfig()
-                vits.setModel(model.absolutePath)
-                vits.setTokens(configFile.absolutePath)
-                vits.setDataDir(espeak.absolutePath)
-                vits.setNoiseScale(0.35f)
-                vits.setNoiseScaleW(0.667f)
-                vits.setLengthScale(1.0f)
-                val modelConfig = baseModelConfig(provider)
-                modelConfig.setVits(vits)
-                val config = OfflineTtsConfig()
-                config.setModel(modelConfig)
-                config.setMaxNumSentences(5)
+                val vits = OfflineTtsVitsModelConfig(
+                    model = model.absolutePath,
+                    tokens = configFile.absolutePath,
+                    dataDir = espeak.absolutePath,
+                    noiseScale = 0.35f,
+                    noiseScaleW = 0.667f,
+                    lengthScale = 1.0f,
+                )
+                val modelConfig = baseModelConfig(provider, null, vits)
+                val config = OfflineTtsConfig(
+                    model = modelConfig,
+                    maxNumSentences = 5,
+                )
                 val candidate = OfflineTts(null, config)
                 val test = candidate.generate("Hello", 0, 1.0f)
-                if (test != null && test.getSamples() != null && test.getSamples().isNotEmpty()) {
+                if (test != null && test.samples.isNotEmpty()) {
                     destroyLocked()
                     tts = candidate
                     activeKind = "piper"
@@ -226,7 +230,7 @@ object OfflineTtsEngine {
                 val audio: GeneratedAudio? = synchronized(nativeLock) {
                     runCatching { tts?.generate(clean, activeSpeakerId, speed) }.getOrNull()
                 }
-                val samples = audio?.getSamples()
+                val samples = audio?.samples
                 val rate = runCatching { tts?.sampleRate() ?: 0 }.getOrNull() ?: 0
                 if (samples == null || samples.isEmpty() || rate <= 0) return@withContext null
                 val pcm = floatSamplesToPcm16(samples)
