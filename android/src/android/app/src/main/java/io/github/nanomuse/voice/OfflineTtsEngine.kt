@@ -89,8 +89,8 @@ object OfflineTtsEngine {
 
     private fun baseModelConfig(provider: String, kokoro: OfflineTtsKokoroModelConfig?, vits: OfflineTtsVitsModelConfig?): OfflineTtsModelConfig {
         return OfflineTtsModelConfig(
-            kokoro = kokoro,
-            vits = vits,
+            kokoro = kokoro ?: OfflineTtsKokoroModelConfig(),
+            vits = vits ?: OfflineTtsVitsModelConfig(),
             numThreads = threadCount(),
             provider = provider,
             debug = false,
